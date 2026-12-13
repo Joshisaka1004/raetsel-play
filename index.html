@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nummernschiffe · Sonderformen #012 — Interaktiv spielen</title>
-  <meta name="description" content="Spiele Nummernschiffe · Sonderformen #012 (5×5, Mittel) direkt im Browser – rein logisch lösbar, mit Tipps &amp; Ergebnis-Share für X. Von #Jochen V." />
+  <title>Ships with Numbers · Shapes #012 — Play Interactive</title>
+  <meta name="description" content="Play Ships with Numbers · Shapes #012 (5×5, Medium) right in your browser — 100% logical, with step-by-step hints &amp; spoiler-free X share. By #Jochen V." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Nummernschiffe · Sonderformen #012" />
-  <meta property="og:description" content="5×5 Logikrätsel mit Winkel-Schiffen &amp; 2×2-Ponton – direkt auf Handy &amp; Desktop spielbar! Von #Jochen V." />
+  <meta property="og:title" content="Ships with Numbers · Shapes #012" />
+  <meta property="og:description" content="5×5 polyomino logic puzzle with L-shapes &amp; 2×2 block — playable on phone &amp; desktop! By #Jochen V." />
   <meta property="og:image" content="https://joshisaka1004.github.io/raetsel-play/puzzles/nummernschiffe_012_preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Nummernschiffe · Sonderformen #012" />
-  <meta name="twitter:description" content="5×5 Logikrätsel mit Winkel-Schiffen &amp; Ponton – direkt im Browser spielen!" />
+  <meta name="twitter:title" content="Ships with Numbers · Shapes #012" />
+  <meta name="twitter:description" content="5×5 logic puzzle with L-shapes &amp; 2×2 block — play directly in your browser!" />
   <meta name="twitter:image" content="https://joshisaka1004.github.io/raetsel-play/puzzles/nummernschiffe_012_preview.png" />
   <style>
     :root {
@@ -370,58 +370,58 @@
   <div class="app">
     <header class="topbar">
       <div class="title-wrap">
-        <h1 id="puzTitle">Nummernschiffe · Sonderformen #012</h1>
-        <div id="puzSub" class="subtitle">5 × 5 · Mittel · Drehen &amp; Spiegeln erlaubt</div>
+        <h1 id="puzTitle">Ships with Numbers · Shapes #012</h1>
+        <div id="puzSub" class="subtitle">5 × 5 · Medium · Rotate &amp; Mirror allowed</div>
       </div>
       <div class="top-actions">
         <span id="timer" class="pill timer">00:00</span>
-        <button id="btnRules" type="button" class="btn">Regeln</button>
-        <button id="btnTheme" type="button" class="btn" title="Hell / Dunkel">☾</button>
+        <button id="btnRules" type="button" class="btn">Rules</button>
+        <button id="btnTheme" type="button" class="btn" title="Light / Dark mode">☾</button>
       </div>
     </header>
 
-    <nav id="pickerBar" class="picker-bar hidden" aria-label="Rätselauswahl"></nav>
+    <nav id="pickerBar" class="picker-bar hidden" aria-label="Puzzle selector"></nav>
 
     <section id="rulesPanel" class="panel standalone hidden">
       <div class="panel-head">
-        <span>Spielregeln</span>
+        <span>How to Play</span>
         <button id="btnCloseRules" type="button" class="btn" style="padding:2px 9px;min-height:30px;">✕</button>
       </div>
       <ul id="rulesList"></ul>
       <p style="margin:8px 0 0;font-size:12px;color:var(--muted);">
-        <strong>Bedienung:</strong> Unten ein Schiff (oder Wasser) wählen und im Gitter antippen oder drüberziehen. Nochmal antippen löscht. Tastatur: <strong>1–9 / 0</strong> = Schiff, <strong>X</strong> = Wasser, Rechtsklick = Wasser.
+        <strong>Controls:</strong> Select a ship (or Water) below, then tap or drag on the grid. Tap the same cell again to clear it. Keyboard: <strong>1–9 / 0</strong> = Ship, <strong>X</strong> = Water, Right-click = Water.
       </p>
     </section>
 
     <main class="card board-stage">
       <div class="board-scroll">
-        <div id="board" class="board-grid" role="grid" aria-label="Nummernschiffe Gitter"></div>
+        <div id="board" class="board-grid" role="grid" aria-label="Ships with Numbers grid"></div>
       </div>
 
       <div class="fleet-head">
-        <span>Flotte wählen &amp; ins Gitter zeichnen:</span>
-        <strong id="activeToolLabel">Schiff 1 aktiv</strong>
+        <span>Pick a ship &amp; paint on the grid:</span>
+        <strong id="activeToolLabel">Ship 1 active</strong>
       </div>
       <div id="fleetBar" class="fleet-bar"></div>
 
       <div class="controls">
-        <button id="btnWater" type="button" class="btn">× Wasser</button>
-        <button id="btnErase" type="button" class="btn">⌫ Löschen</button>
-        <button id="btnUndo" type="button" class="btn">↶ Zurück</button>
-        <button id="btnCheck" type="button" class="btn">Prüfen</button>
-        <button id="btnHint" type="button" class="btn primary">💡 Tipp</button>
-        <button id="btnReveal" type="button" class="btn">Lösung</button>
-        <button id="btnReset" type="button" class="btn">Neu</button>
+        <button id="btnWater" type="button" class="btn">× Water</button>
+        <button id="btnErase" type="button" class="btn">⌫ Erase</button>
+        <button id="btnUndo" type="button" class="btn">↶ Undo</button>
+        <button id="btnCheck" type="button" class="btn">Check</button>
+        <button id="btnHint" type="button" class="btn primary">💡 Hint</button>
+        <button id="btnReveal" type="button" class="btn">Solution</button>
+        <button id="btnReset" type="button" class="btn">Reset</button>
       </div>
 
       <!-- Feedback / Hint / Victory directly below controls so always visible on iPhone -->
       <section id="winBanner" class="panel win-panel hidden">
         <div class="win-row">
           <div>
-            <p class="win-title">Gelöst! Alle Schiffe liegen exakt richtig.</p>
+            <p class="win-title">Solved! Every ship is in the exact right spot.</p>
             <p id="winStats" class="win-sub"></p>
           </div>
-          <button id="btnShareX" type="button" class="btn primary">Ergebnis für X kopieren</button>
+          <button id="btnShareX" type="button" class="btn primary">Copy result for X</button>
         </div>
         <div id="copyFeedback" class="copy-msg hidden"></div>
       </section>
@@ -433,22 +433,22 @@
         </div>
         <ul id="hintBullets"></ul>
         <div id="hintActionRow" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnApplyHint" type="button" class="btn primary">Diesen Schritt eintragen</button>
+          <button id="btnApplyHint" type="button" class="btn primary">Apply this step</button>
         </div>
       </section>
     </main>
 
-    <footer id="footerNote" class="footer">Nummernschiffe · Rein deduktiv &amp; eindeutig · #Jochen V.</footer>
+    <footer id="footerNote" class="footer">Ships with Numbers · Pure logic &amp; unique solution · #Jochen V.</footer>
   </div>
 
 <script>
 const FALLBACK_PUZZLE = {
   version: 1,
   id: "nummernschiffe_012",
-  title: "Nummernschiffe · Sonderformen #012",
+  title: "Ships with Numbers · Shapes #012",
   family: "battle",
   level: "medium",
-  level_label: "Mittel",
+  level_label: "Medium",
   score: 216,
   signature: "#Jochen V.",
   size: 5,
@@ -465,70 +465,96 @@ const FALLBACK_PUZZLE = {
   ],
   hints: [
     {
-      headline: "Randsummen-Schranken",
+      headline: "Edge sum bounds · Row 3",
       focus_line: { axis: "row", index: 2 },
       bullets: [
-        "Spalte 1 (Summe 2): Schiff 2 muss diese Spalte berühren.",
-        "In Zeile 3 (Summe 4) liegt Schiff 3 bereits fest beteiligt → Schiff 2 passt dort nicht mehr hinein.",
-        "Ergebnis: R3C1 und R3C5 sind sicher Wasser (×).",
+        "Column 1 has sum 2, so Ship 2 must touch Column 1 (and no ship larger than 2 can touch it).",
+        "In Row 3 (sum 4), Ship 3 is forced to touch this row → remaining sum is 4 − 3 = 1.",
+        "Therefore Ship 2 cannot touch Row 3, leaving R3C1 and R3C5 definitely water (×).",
       ],
       actions: [{ r: 2, c: 0, value: 0 }, { r: 2, c: 4, value: 0 }],
     },
     {
-      headline: "Teilmengen → Schiff 5 (2×2-Ponton)",
+      headline: "Line subsets → Ship 5 (2×2 block)",
       focus_line: { axis: "row", index: 0 },
       bullets: [
-        "Schiff 5 darf Spalte 1 (2) und Spalte 5 (4) nicht berühren, muss aber Spalte 4 (10) berühren.",
-        "In Zeile 1 (Summe 5) lässt sich 5 nicht mit Schiff 4 kombinieren → Schiff 4 darf Zeile 1 nicht berühren.",
-        "Für Schiff 5 bleibt genau eine Lage: R1C3, R1C4, R2C3, R2C4.",
+        "Ship 5 cannot touch Column 1 (sum 2) or Column 5 (sum 4), and must touch Column 4 (sum 10).",
+        "In Row 1 (sum 5), the only valid subsets from remaining candidates are {5} or {2+3} → Ship 4 cannot touch Row 1.",
+        "This leaves only one valid placement for Ship 5: R1C3, R1C4, R2C3, R2C4.",
       ],
       actions: [{ r: 0, c: 2, value: 5 }, { r: 0, c: 3, value: 5 }, { r: 1, c: 2, value: 5 }, { r: 1, c: 3, value: 5 }],
     },
     {
-      headline: "Zeile 1 ist vollständig",
+      headline: "Row 1 is complete",
       focus_line: { axis: "row", index: 0 },
       bullets: [
-        "Schiff 5 deckt die Summe 5 in Zeile 1 komplett ab.",
-        "Ergebnis: R1C1, R1C2, R1C5 und R2C5 sind sicher Wasser (×).",
+        "Ship 5 already fills the entire sum of 5 in Row 1 (remaining sum 5 − 5 = 0).",
+        "No other ship can touch Row 1 → R1C1, R1C2, R1C5 (and R2C5) are definitely water (×).",
       ],
       actions: [{ r: 0, c: 0, value: 0 }, { r: 0, c: 1, value: 0 }, { r: 0, c: 4, value: 0 }, { r: 1, c: 4, value: 0 }],
     },
     {
-      headline: "Schiff 3 (blauer 4er-Winkel) eindeutig",
+      headline: "Edge sum bounds → Ship 3 (blue L4)",
       focus_line: { axis: "row", index: 2 },
       bullets: [
-        "Schiff 3 darf Spalte 1 (2), Spalte 4 (10) und Zeile 1 (5) nicht berühren, muss aber Zeile 3 (4) berühren.",
-        "Ergebnis: Schiff 3 liegt eindeutig auf R2C2, R3C2, R4C2, R4C3.",
+        "Ship 3 cannot touch Column 1 (sum 2), Column 4 (sum 10 = 5+4+1), or Row 1 (already full), and must touch Row 3 (sum 4).",
+        "Only one placement remains for Ship 3: R2C2, R3C2, R4C2, R4C3.",
       ],
       actions: [{ r: 1, c: 1, value: 3 }, { r: 2, c: 1, value: 3 }, { r: 3, c: 1, value: 3 }, { r: 3, c: 2, value: 3 }],
     },
     {
-      headline: "Schiff 2 (grüner 3er-Winkel) eindeutig",
+      headline: "Edge sum bounds → Ship 2 (green L3)",
       focus_line: { axis: "col", index: 0 },
       bullets: [
-        "Schiff 2 muss Spalte 1 berühren, darf aber Zeile 3 nicht berühren.",
-        "Ergebnis: Schiff 2 liegt eindeutig auf R4C1, R5C1, R5C2.",
+        "Ship 2 must touch Column 1 (sum 2), but cannot touch Row 1 or Row 3 (where Ship 3 already contributes 3 out of 4).",
+        "With Ship 3 placed, only one spot remains for Ship 2: R4C1, R5C1, R5C2.",
       ],
       actions: [{ r: 3, c: 0, value: 2 }, { r: 4, c: 0, value: 2 }, { r: 4, c: 1, value: 2 }],
     },
     {
-      headline: "Schiff 4 (roter 4er-Winkel) eindeutig",
+      headline: "Mandatory cell → Ship 4 (red L4)",
       focus_line: { axis: "row", index: 4 },
       bullets: [
-        "Zeile 5 (Summe 6) braucht neben Schiff 2 noch Schiff 4, das zugleich Spalte 5 (4) und Spalte 4 (10) berührt.",
-        "Ergebnis: Schiff 4 liegt eindeutig auf R4C5, R5C3, R5C4, R5C5.",
+        "Ship 4 must touch Row 5 (sum 6 = 2+4), Column 4 (sum 10), and Column 5 (sum 4).",
+        "Every remaining placement for Ship 4 covers R5C4.",
       ],
-      actions: [{ r: 3, c: 4, value: 4 }, { r: 4, c: 2, value: 4 }, { r: 4, c: 3, value: 4 }, { r: 4, c: 4, value: 4 }],
+      actions: [{ r: 4, c: 3, value: 4 }],
     },
     {
-      headline: "Finale → Schiff 1 (gelber 3er-Winkel)",
+      headline: "Mandatory cell → Ship 1 (yellow L3)",
+      focus_line: null,
+      bullets: [
+        "Ship 1 must complete Row 3 (sum 4 = 3+1) and Column 4 (sum 10 = 5+4+1).",
+        "Every remaining placement for Ship 1 covers R4C4.",
+      ],
+      actions: [{ r: 3, c: 3, value: 1 }],
+    },
+    {
+      headline: "Complete Ship 4 (red L4)",
+      focus_line: { axis: "row", index: 4 },
+      bullets: [
+        "With R4C4 taken by Ship 1, only one valid placement remains for Ship 4: R4C5, R5C3, R5C4, R5C5.",
+      ],
+      actions: [{ r: 3, c: 4, value: 4 }, { r: 4, c: 2, value: 4 }, { r: 4, c: 4, value: 4 }],
+    },
+    {
+      headline: "Finish → Ship 1 (yellow L3)",
       focus_line: { axis: "row", index: 2 },
       bullets: [
-        "Die letzten drei passenden Felder in der Mitte gehören zu Schiff 1: R3C3, R3C4, R4C4.",
+        "Only one placement remains for Ship 1: R3C3, R3C4, R4C4. All edge sums match!",
       ],
-      actions: [{ r: 2, c: 2, value: 1 }, { r: 2, c: 3, value: 1 }, { r: 3, c: 3, value: 1 }],
+      actions: [{ r: 2, c: 2, value: 1 }, { r: 2, c: 3, value: 1 }],
     },
   ],
+};
+
+const LEVEL_EN = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+  veryhard: "Very Hard",
+  inhuman: "Extreme",
+  master: "Master",
 };
 
 const PALETTE = [
@@ -615,7 +641,7 @@ let dragPaintVal = null;
 let revealArmedTimer = null;
 let lastWindowWidth = window.innerWidth;
 
-// Persistent DOM references (built once per puzzle so iOS taps are never lost!)
+// Persistent DOM references (built once per puzzle so iOS taps are never lost)
 let colClueEls = [];
 let rowClueEls = [];
 let cellEls = [];
@@ -648,6 +674,11 @@ function formatTime(sec) {
   return `${m}:${s}`;
 }
 
+function levelLabelEn(doc) {
+  if (doc.level && LEVEL_EN[doc.level]) return LEVEL_EN[doc.level];
+  return doc.level_label || "";
+}
+
 function computeCellPx(n) {
   const avail = Math.min(window.innerWidth - 48, 500);
   const maxPx = n <= 5 ? 60 : n <= 7 ? 52 : 42;
@@ -671,7 +702,7 @@ function disarmReveal() {
   }
   const btn = document.getElementById("btnReveal");
   btn.classList.remove("confirm-armed");
-  btn.textContent = "Lösung";
+  btn.textContent = "Solution";
 }
 
 function miniPolyominoSvg(code, len, pal) {
@@ -777,32 +808,34 @@ function loadPuzzle(doc) {
   disarmReveal();
 
   const isShaped = Array.isArray(PUZZLE.ship_shapes) && PUZZLE.ship_shapes.length > 0;
-  document.title = `${PUZZLE.title || "Nummernschiffe"} — Interaktiv spielen`;
-  document.getElementById("puzTitle").textContent = PUZZLE.title || "Nummernschiffe";
+  const lvlTxt = levelLabelEn(PUZZLE);
+  document.title = `${PUZZLE.title || "Ships with Numbers"} — Play Interactive`;
+  document.getElementById("puzTitle").textContent = PUZZLE.title || "Ships with Numbers";
   const parts = [
     `${n} × ${n}`,
-    PUZZLE.level_label || "",
-    isShaped ? "Drehen & Spiegeln erlaubt" : `${PUZZLE.ship_lengths.length} Schiffe`,
-    PUZZLE.score != null ? `${PUZZLE.score} Pkt` : "",
+    lvlTxt,
+    isShaped ? "Rotate & Mirror allowed" : `${PUZZLE.ship_lengths.length} ships`,
+    PUZZLE.score != null ? `${PUZZLE.score} pts` : "",
   ].filter(Boolean);
   document.getElementById("puzSub").textContent = parts.join(" · ");
   document.getElementById("footerNote").textContent =
-    `${PUZZLE.title || "Nummernschiffe"} · Rein deduktiv & eindeutig · ${PUZZLE.signature || "#Jochen V."}`;
+    `${PUZZLE.title || "Ships with Numbers"} · Pure logic & unique solution · ${PUZZLE.signature || "#Jochen V."}`;
 
   const rules = [
     isShaped
-      ? "Lege alle Schiffe ins Gitter; sie dürfen beliebig <strong>gedreht und gespiegelt</strong> werden."
-      : "Lege alle Schiffe waagerecht oder senkrecht ins Gitter.",
-    "Schiffe dürfen sich berühren, aber nicht überdecken.",
-    "Eine Zahl am Rand ist die <strong>Summe der Nummern</strong> aller Schiffe, die diese Zeile oder Spalte berühren – jedes Schiff zählt pro Linie nur <strong>einmal</strong>.",
-    "Wo am Rand keine Zahl steht, ist nichts vorgegeben.",
+      ? "Place all ships in the grid; they may be <strong>rotated and mirrored</strong> freely."
+      : "Place all ships in the grid, horizontally or vertically.",
+    "Ships may touch each other, but must not overlap.",
+    "A number at the edge is the <strong>sum of the numbers</strong> of all ships touching that row or column — each ship counts only <strong>once</strong> per line.",
+    "Where no number is shown at the edge, there is no clue.",
   ];
   document.getElementById("rulesList").innerHTML = rules.map((r) => `<li>${r}</li>`).join("");
 
   document.getElementById("hintPanel").classList.add("hidden");
   document.getElementById("copyFeedback").classList.add("hidden");
   if (solved && !revealed) {
-    document.getElementById("winStats").textContent = `Zeit: ${formatTime(elapsedSec)} · Tipps genutzt: ${hintsUsed}`;
+    document.getElementById("winStats").textContent =
+      `Time: ${formatTime(elapsedSec)} · Hints used: ${hintsUsed}`;
     document.getElementById("winBanner").classList.remove("hidden");
   } else {
     document.getElementById("winBanner").classList.add("hidden");
@@ -842,7 +875,7 @@ async function selectCatalogPuzzle(pid) {
     window.history.replaceState({}, "", url.toString());
     loadPuzzle(data);
   } catch (err) {
-    console.warn("Konnte Rätsel nicht laden:", err);
+    console.warn("Could not load puzzle:", err);
   }
 }
 
@@ -907,7 +940,7 @@ function checkSolved() {
   document.getElementById("hintPanel").classList.add("hidden");
   if (!revealed) {
     document.getElementById("winStats").textContent =
-      `Zeit: ${formatTime(elapsedSec)} · Tipps genutzt: ${hintsUsed}`;
+      `Time: ${formatTime(elapsedSec)} · Hints used: ${hintsUsed}`;
     const wb = document.getElementById("winBanner");
     wb.classList.remove("hidden");
     wb.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -923,7 +956,6 @@ function updateView() {
     activeHint && Array.isArray(activeHint.actions) ? activeHint.actions.map((a) => `${a.r},${a.c}`) : []
   );
 
-  // Update column clues
   for (let c = 0; c < n; c++) {
     const el = colClueEls[c];
     const target = PUZZLE.col_sums[c];
@@ -933,7 +965,6 @@ function updateView() {
     el.classList.toggle("sum-over", target !== null && cur > target);
   }
 
-  // Update row clues & grid cells in-place (zero DOM teardown!)
   for (let r = 0; r < n; r++) {
     const rel = rowClueEls[r];
     const rTarget = PUZZLE.row_sums[r];
@@ -973,7 +1004,6 @@ function updateView() {
     }
   }
 
-  // Update fleet buttons in-place
   PUZZLE.ship_lengths.forEach((len, i) => {
     const k = i + 1;
     const st = shipStatus(i);
@@ -989,9 +1019,9 @@ function updateView() {
   document.getElementById("btnCheck").disabled = solved;
   document.getElementById("btnHint").disabled = solved;
   document.getElementById("activeToolLabel").textContent =
-    activeTool > 0 ? `Schiff ${activeTool} aktiv`
-    : activeTool === 0 ? "Wasser (×) aktiv"
-    : "Radiergummi aktiv";
+    activeTool > 0 ? `Ship ${activeTool} active`
+    : activeTool === 0 ? "Water (×) active"
+    : "Eraser active";
 }
 
 function showInfoPanel(title, bullets, showApply) {
@@ -1128,14 +1158,14 @@ document.getElementById("btnCheck").addEventListener("click", () => {
   activeHint = null;
   if (wrong.length > 0) {
     showInfoPanel(
-      `${wrong.length} ${wrong.length === 1 ? "Feld stimmt" : "Felder stimmen"} noch nicht`,
-      ["Die rot umrandeten Felder weichen von der eindeutigen Lösung ab."],
+      `${wrong.length} ${wrong.length === 1 ? "cell is" : "cells are"} incorrect`,
+      ["The red-highlighted cells do not match the unique solution."],
       false
     );
   } else {
     showInfoPanel(
-      "Bisher alles fehlerfrei!",
-      ["Alle bisherigen Einträge passen perfekt zur Lösung. Weiter so!"],
+      "Everything looks right so far!",
+      ["All of your current entries match the unique solution. Keep going!"],
       false
     );
   }
@@ -1150,8 +1180,8 @@ document.getElementById("btnHint").addEventListener("click", () => {
     wrongCells = new Set(wrong);
     activeHint = null;
     showInfoPanel(
-      "Zuerst Fehleinträge korrigieren",
-      [`${wrong.length} eingetragene ${wrong.length === 1 ? "Stelle passt" : "Stellen passen"} nicht zur Lösung (rot markiert).`],
+      "Fix mistakes first",
+      [`${wrong.length} placed ${wrong.length === 1 ? "cell does" : "cells do"} not match the solution (highlighted in red).`],
       false
     );
     updateView();
@@ -1169,9 +1199,9 @@ document.getElementById("btnHint").addEventListener("click", () => {
       }
       if (acts.length) {
         next = {
-          headline: `Schiff ${k} platzieren`,
+          headline: `Place Ship ${k}`,
           focus_line: null,
-          bullets: [`Schiff ${k} liegt eindeutig auf den gelb markierten Feldern.`],
+          bullets: [`Ship ${k} belongs on the yellow-highlighted cells.`],
           actions: acts,
         };
         break;
@@ -1182,7 +1212,7 @@ document.getElementById("btnHint").addEventListener("click", () => {
   hintsUsed += 1;
   activeHint = next;
   const bullets = Array.isArray(next.bullets) && next.bullets.length ? next.bullets : [next.explanation || ""];
-  showInfoPanel(next.headline || "Nächster Schritt", bullets, true);
+  showInfoPanel(next.headline || "Next logical step", bullets, true);
   saveProgress();
   updateView();
 });
@@ -1204,13 +1234,13 @@ document.getElementById("btnCloseHint").addEventListener("click", () => {
   updateView();
 });
 
-// 2-tap confirmation directly on the button (never uses window.confirm, which iOS WKWebView blocks!)
+// 2-tap confirmation directly on the button (works reliably in iOS WKWebView)
 document.getElementById("btnReveal").addEventListener("click", () => {
   if (!Array.isArray(PUZZLE.solution)) return;
   const btn = document.getElementById("btnReveal");
   if (!solved && !btn.classList.contains("confirm-armed")) {
     btn.classList.add("confirm-armed");
-    btn.textContent = "Sicher? Nochmal";
+    btn.textContent = "Sure? Tap again";
     revealArmedTimer = setTimeout(disarmReveal, 4500);
     return;
   }
@@ -1243,10 +1273,11 @@ function copyTextFallback(text) {
 
 document.getElementById("btnShareX").addEventListener("click", async () => {
   const emojis = PUZZLE.ship_lengths.map((_, i) => PALETTE[i % PALETTE.length].emoji).join("");
+  const lvlTxt = levelLabelEn(PUZZLE);
   const txt = [
-    `${PUZZLE.title || "Nummernschiffe"} 🚢`,
-    `✅ Gelöst in ${formatTime(elapsedSec)} · 💡 ${hintsUsed} ${hintsUsed === 1 ? "Tipp" : "Tipps"}`,
-    `${emojis} ${PUZZLE.size}×${PUZZLE.size}${PUZZLE.level_label ? " · " + PUZZLE.level_label : ""}`,
+    `${PUZZLE.title || "Ships with Numbers"} 🚢`,
+    `✅ Solved in ${formatTime(elapsedSec)} · 💡 ${hintsUsed} ${hintsUsed === 1 ? "hint" : "hints"}`,
+    `${emojis} ${PUZZLE.size}×${PUZZLE.size}${lvlTxt ? " · " + lvlTxt : ""}`,
     window.location.href.startsWith("http") ? window.location.href : "",
   ].filter(Boolean).join("\n");
   const fb = document.getElementById("copyFeedback");
@@ -1259,8 +1290,8 @@ document.getElementById("btnShareX").addEventListener("click", async () => {
   } catch (_) {}
   if (!copied) copied = copyTextFallback(txt);
   fb.textContent = copied
-    ? "Kopiert! Einfach als Antwort auf X einfügen:\n" + txt
-    : "Zum Kopieren markieren:\n" + txt;
+    ? "Copied! Paste it as a reply on X:\n" + txt
+    : "Select & copy:\n" + txt;
   fb.classList.remove("hidden");
 });
 
