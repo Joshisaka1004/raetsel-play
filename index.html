@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nummernschiffe · Sonderformen #012 — Interaktiv spielen</title>
+  <meta name="description" content="Spiele Nummernschiffe · Sonderformen #012 (5×5, Mittel) direkt im Browser – rein logisch lösbar, mit Tipps &amp; Ergebnis-Share für X. Von #Jochen V." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Nummernschiffe · Sonderformen #012" />
+  <meta property="og:description" content="5×5 Logikrätsel mit Winkel-Schiffen &amp; 2×2-Ponton – direkt auf Handy &amp; Desktop spielbar! Von #Jochen V." />
+  <meta property="og:image" content="https://joshisaka1004.github.io/raetsel-play/puzzles/nummernschiffe_012_preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nummernschiffe · Sonderformen #012" />
+  <meta name="twitter:description" content="5×5 Logikrätsel mit Winkel-Schiffen &amp; Ponton – direkt im Browser spielen!" />
+  <meta name="twitter:image" content="https://joshisaka1004.github.io/raetsel-play/puzzles/nummernschiffe_012_preview.png" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --ink: #16262e;
+      --muted: #5c6f7b;
+      --border: #d7e0e6;
+      --primary: #0f766e;
+      --primary-ink: #ffffff;
+      --ok: #15803d;
+      --ok-bg: #ecfdf5;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --focus: #e0f2fe;
+      --cell-bg: #ffffff;
+      --cell-line: #94a3b8;
+      --cell-px: 56px;
+    }
+    html.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #14b8a6;
+      --primary-ink: #042f2e;
+      --ok: #4ade80;
+      --ok-bg: #052e16;
+      --err: #f87171;
+      --err-bg: #450a0a;
+      --focus: #0c4a6e;
+      --cell-bg: #f8fafc;
+      --cell-line: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 12px 32px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pill, .btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 7px 11px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+    .btn.active {
+      box-shadow: 0 0 0 2.5px var(--primary);
+      border-color: var(--primary);
+    }
+    .pill.timer {
+      font-variant-numeric: tabular-nums;
+      cursor: default;
+      padding: 7px 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .hidden { display: none !important; }
+
+    /* Puzzle picker (shown automatically when catalog has >1 puzzle) */
+    .picker-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .picker-bar .btn { white-space: nowrap; }
+
+    /* Info / Hint / Victory banners */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .panel ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+    .panel li { margin: 3px 0; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .win-panel {
+      background: var(--ok-bg);
+      border: 2px solid var(--ok);
+    }
+    .win-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ok);
+      margin: 0;
+    }
+    .win-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+    .win-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .copy-msg {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ok);
+      white-space: pre-line;
+    }
+
+    /* Board */
+    .board-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .board-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 2px;
+    }
+    .board-grid {
+      display: grid;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      margin: 0 auto;
+    }
+    .clue-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(16px, calc(var(--cell-px) * 0.38), 22px);
+      font-variant-numeric: tabular-nums;
+      border-radius: 8px;
+      color: var(--ink);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .clue-cell.focus-line { background: var(--focus); }
+    .clue-cell.sum-ok { color: var(--ok); }
+    .clue-cell.sum-over { color: var(--err); }
+
+    .grid-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cell-bg);
+      border: 1px solid var(--cell-line);
+      cursor: pointer;
+    }
+    .grid-cell.edge-t { border-top: 3px solid #16262e; }
+    .grid-cell.edge-b { border-bottom: 3px solid #16262e; }
+    .grid-cell.edge-l { border-left: 3px solid #16262e; }
+    .grid-cell.edge-r { border-right: 3px solid #16262e; }
+    .grid-cell.focus-line { background: #e0f2fe; }
+    .grid-cell.hint-target { box-shadow: inset 0 0 0 3px #f59e0b; }
+    .grid-cell.wrong-cell { box-shadow: inset 0 0 0 3px #dc2626; background: #fee2e2; }
+
+    .ship-fill {
+      position: absolute;
+      inset: 4px;
+      border-radius: 10px;
+      border: 2.5px solid #16262e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(15px, calc(var(--cell-px) * 0.36), 21px);
+      pointer-events: none;
+    }
+    .ship-fill.join-t { top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; border-top-color: transparent; }
+    .ship-fill.join-b { bottom: -1px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; }
+    .ship-fill.join-l { left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-color: transparent; }
+    .ship-fill.join-r { right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-color: transparent; }
+
+    .water-mark {
+      color: #64748b;
+      font-weight: 700;
+      font-size: clamp(15px, calc(var(--cell-px) * 0.34), 20px);
+      pointer-events: none;
+    }
+
+    /* Fleet selector */
+    .fleet-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .fleet-head strong { color: var(--ink); }
+    .fleet-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ship-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s ease, box-shadow 0.15s ease;
+    }
+    .ship-btn.active {
+      box-shadow: 0 0 0 2.5px var(--primary);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .ship-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid #16262e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .ship-stat {
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+    }
+    .ship-stat.done { color: var(--ok); font-weight: 800; }
+    .ship-stat.warn { color: var(--err); font-weight: 800; }
+
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (max-width: 440px) {
+      body { padding: 10px 8px 26px; }
+      .card { padding: 12px 10px; border-radius: 14px; }
+      .title-wrap h1 { font-size: 17px; }
+      .btn, .pill { padding: 6px 9px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="title-wrap">
+        <h1 id="puzTitle">Nummernschiffe · Sonderformen #012</h1>
+        <div id="puzSub" class="subtitle">5 × 5 · Mittel · Drehen &amp; Spiegeln erlaubt</div>
+      </div>
+      <div class="top-actions">
+        <span id="timer" class="pill timer">00:00</span>
+        <button id="btnRules" type="button" class="btn">Regeln</button>
+        <button id="btnTheme" type="button" class="btn" title="Hell / Dunkel">☾</button>
+      </div>
+    </header>
+
+    <nav id="pickerBar" class="picker-bar hidden" aria-label="Rätselauswahl"></nav>
+
+    <section id="rulesPanel" class="panel hidden">
+      <div class="panel-head">
+        <span>Spielregeln</span>
+        <button id="btnCloseRules" type="button" class="btn" style="padding:2px 8px;">✕</button>
+      </div>
+      <ul id="rulesList"></ul>
+      <p style="margin:8px 0 0;font-size:12px;color:var(--muted);">
+        <strong>Bedienung:</strong> Unten ein Schiff (oder Wasser) wählen und im Gitter antippen oder drüberziehen. Nochmal antippen löscht. Tastatur: <strong>1–9 / 0</strong> = Schiff, <strong>X</strong> = Wasser, Rechtsklick = Wasser.
+      </p>
+    </section>
+
+    <section id="winBanner" class="panel win-panel hidden">
+      <div class="win-row">
+        <div>
+          <p class="win-title">Gelöst! Alle Schiffe liegen exakt richtig.</p>
+          <p id="winStats" class="win-sub"></p>
+        </div>
+        <button id="btnShareX" type="button" class="btn primary">Ergebnis für X kopieren</button>
+      </div>
+      <div id="copyFeedback" class="copy-msg hidden"></div>
+    </section>
+
+    <section id="hintPanel" class="panel hidden">
+      <div class="panel-head">
+        <span id="hintTitle"></span>
+        <button id="btnCloseHint" type="button" class="btn" style="padding:2px 8px;">✕</button>
+      </div>
+      <ul id="hintBullets"></ul>
+      <div id="hintActionRow" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnApplyHint" type="button" class="btn primary">Diesen Schritt eintragen</button>
+      </div>
+    </section>
+
+    <main class="card board-stage">
+      <div class="board-scroll">
+        <div id="board" class="board-grid" role="grid" aria-label="Nummernschiffe Gitter"></div>
+      </div>
+
+      <div class="fleet-head">
+        <span>Flotte wählen &amp; ins Gitter zeichnen:</span>
+        <strong id="activeToolLabel">Schiff 1 aktiv</strong>
+      </div>
+      <div id="fleetBar" class="fleet-bar"></div>
+
+      <div class="controls">
+        <button id="btnWater" type="button" class="btn">× Wasser</button>
+        <button id="btnErase" type="button" class="btn">⌫ Löschen</button>
+        <button id="btnUndo" type="button" class="btn">↶ Zurück</button>
+        <button id="btnCheck" type="button" class="btn">Prüfen</button>
+        <button id="btnHint" type="button" class="btn primary">💡 Tipp</button>
+        <button id="btnReveal" type="button" class="btn">Lösung</button>
+        <button id="btnReset" type="button" class="btn">Neu</button>
+      </div>
+    </main>
+
+    <footer id="footerNote" class="footer">Nummernschiffe · Rein deduktiv &amp; eindeutig · #Jochen V.</footer>
+  </div>
+
+<script>
+const FALLBACK_PUZZLE = {
+  version: 1,
+  id: "nummernschiffe_012",
+  title: "Nummernschiffe · Sonderformen #012",
+  family: "battle",
+  level: "medium",
+  level_label: "Mittel",
+  score: 216,
+  signature: "#Jochen V.",
+  size: 5,
+  ship_lengths: [3, 3, 4, 4, 4],
+  ship_shapes: ["L3", "L3", "L4", "L4", "O4"],
+  row_sums: [5, null, 4, null, 6],
+  col_sums: [2, null, null, 10, 4],
+  solution: [
+    [0, 0, 5, 5, 0],
+    [0, 3, 5, 5, 0],
+    [0, 3, 1, 1, 0],
+    [2, 3, 3, 1, 4],
+    [2, 2, 4, 4, 4],
+  ],
+  hints: [
+    {
+      headline: "Randsummen-Schranken",
+      focus_line: { axis: "row", index: 2 },
+      bullets: [
+        "Spalte 1 (Summe 2): Schiff 2 muss diese Spalte berühren.",
+        "In Zeile 3 (Summe 4) liegt Schiff 3 bereits fest beteiligt → Schiff 2 passt dort nicht mehr hinein.",
+        "Ergebnis: R3C1 und R3C5 sind sicher Wasser (×).",
+      ],
+      actions: [{ r: 2, c: 0, value: 0 }, { r: 2, c: 4, value: 0 }],
+    },
+    {
+      headline: "Teilmengen → Schiff 5 (2×2-Ponton)",
+      focus_line: { axis: "row", index: 0 },
+      bullets: [
+        "Schiff 5 darf Spalte 1 (2) und Spalte 5 (4) nicht berühren, muss aber Spalte 4 (10) berühren.",
+        "In Zeile 1 (Summe 5) lässt sich 5 nicht mit Schiff 4 kombinieren → Schiff 4 darf Zeile 1 nicht berühren.",
+        "Für Schiff 5 bleibt genau eine Lage: R1C3, R1C4, R2C3, R2C4.",
+      ],
+      actions: [{ r: 0, c: 2, value: 5 }, { r: 0, c: 3, value: 5 }, { r: 1, c: 2, value: 5 }, { r: 1, c: 3, value: 5 }],
+    },
+    {
+      headline: "Zeile 1 ist vollständig",
+      focus_line: { axis: "row", index: 0 },
+      bullets: [
+        "Schiff 5 deckt die Summe 5 in Zeile 1 komplett ab.",
+        "Ergebnis: R1C1, R1C2, R1C5 und R2C5 sind sicher Wasser (×).",
+      ],
+      actions: [{ r: 0, c: 0, value: 0 }, { r: 0, c: 1, value: 0 }, { r: 0, c: 4, value: 0 }, { r: 1, c: 4, value: 0 }],
+    },
+    {
+      headline: "Schiff 3 (blauer 4er-Winkel) eindeutig",
+      focus_line: { axis: "row", index: 2 },
+      bullets: [
+        "Schiff 3 darf Spalte 1 (2), Spalte 4 (10) und Zeile 1 (5) nicht berühren, muss aber Zeile 3 (4) berühren.",
+        "Ergebnis: Schiff 3 liegt eindeutig auf R2C2, R3C2, R4C2, R4C3.",
+      ],
+      actions: [{ r: 1, c: 1, value: 3 }, { r: 2, c: 1, value: 3 }, { r: 3, c: 1, value: 3 }, { r: 3, c: 2, value: 3 }],
+    },
+    {
+      headline: "Schiff 2 (grüner 3er-Winkel) eindeutig",
+      focus_line: { axis: "col", index: 0 },
+      bullets: [
+        "Schiff 2 muss Spalte 1 berühren, darf aber Zeile 3 nicht berühren.",
+        "Ergebnis: Schiff 2 liegt eindeutig auf R4C1, R5C1, R5C2.",
+      ],
+      actions: [{ r: 3, c: 0, value: 2 }, { r: 4, c: 0, value: 2 }, { r: 4, c: 1, value: 2 }],
+    },
+    {
+      headline: "Schiff 4 (roter 4er-Winkel) eindeutig",
+      focus_line: { axis: "row", index: 4 },
+      bullets: [
+        "Zeile 5 (Summe 6) braucht neben Schiff 2 noch Schiff 4, das zugleich Spalte 5 (4) und Spalte 4 (10) berührt.",
+        "Ergebnis: Schiff 4 liegt eindeutig auf R4C5, R5C3, R5C4, R5C5.",
+      ],
+      actions: [{ r: 3, c: 4, value: 4 }, { r: 4, c: 2, value: 4 }, { r: 4, c: 3, value: 4 }, { r: 4, c: 4, value: 4 }],
+    },
+    {
+      headline: "Finale → Schiff 1 (gelber 3er-Winkel)",
+      focus_line: { axis: "row", index: 2 },
+      bullets: [
+        "Die letzten drei passenden Felder in der Mitte gehören zu Schiff 1: R3C3, R3C4, R4C4.",
+      ],
+      actions: [{ r: 2, c: 2, value: 1 }, { r: 2, c: 3, value: 1 }, { r: 3, c: 3, value: 1 }],
+    },
+  ],
+};
+
+const PALETTE = [
+  { fill: "#ffdd00", ink: "#172d35", emoji: "🟡" },
+  { fill: "#1edc2d", ink: "#172d35", emoji: "🟢" },
+  { fill: "#2378e6", ink: "#ffffff", emoji: "🔵" },
+  { fill: "#e61e1e", ink: "#ffffff", emoji: "🔴" },
+  { fill: "#761ed2", ink: "#ffffff", emoji: "🟣" },
+  { fill: "#f58c00", ink: "#172d35", emoji: "🟠" },
+  { fill: "#00bebe", ink: "#172d35", emoji: "🩵" },
+  { fill: "#ff69b4", ink: "#172d35", emoji: "🩷" },
+  { fill: "#6e553c", ink: "#ffffff", emoji: "🟤" },
+  { fill: "#8c8c8c", ink: "#172d35", emoji: "⚪" },
+];
+
+const SPECIAL_SHAPES = {
+  L3: [[0, 0], [1, 0], [1, 1]],
+  L4: [[0, 0], [1, 0], [1, 1], [1, 2]],
+  O4: [[0, 0], [0, 1], [1, 0], [1, 1]],
+  T4: [[0, 0], [0, 1], [0, 2], [1, 1]],
+};
+
+const oriCache = new Map();
+function shapeCells(code, fallbackLen) {
+  const tok = String(code || "").trim().toUpperCase();
+  if (SPECIAL_SHAPES[tok]) return SPECIAL_SHAPES[tok];
+  const m = tok.match(/^I?(\d+)$/);
+  const len = m ? Number(m[1]) : Number(fallbackLen || 1);
+  return Array.from({ length: len }, (_, c) => [0, c]);
+}
+
+function shapeOrientations(code, fallbackLen) {
+  const key = `${code || ""}_${fallbackLen || ""}`;
+  if (oriCache.has(key)) return oriCache.get(key);
+  const base = shapeCells(code, fallbackLen);
+  const seen = new Map();
+  for (const flip of [1, -1]) {
+    for (let rot = 0; rot < 4; rot++) {
+      let pts = base.map(([r, c]) => [r, c * flip]);
+      for (let t = 0; t < rot; t++) pts = pts.map(([r, c]) => [c, -r]);
+      const mr = Math.min(...pts.map((p) => p[0]));
+      const mc = Math.min(...pts.map((p) => p[1]));
+      const norm = pts.map(([r, c]) => [r - mr, c - mc]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const sig = norm.map((p) => `${p[0]},${p[1]}`).join(";");
+      if (!seen.has(sig)) seen.set(sig, norm);
+    }
+  }
+  const out = Array.from(seen.values());
+  oriCache.set(key, out);
+  return out;
+}
+
+function fitsShape(code, len, pts) {
+  if (!pts.length) return true;
+  const oris = shapeOrientations(code, len);
+  const [r0, c0] = pts[0];
+  for (const ori of oris) {
+    if (pts.length > ori.length) continue;
+    const set = new Set(ori.map(([r, c]) => `${r},${c}`));
+    for (const [or, oc] of ori) {
+      const dr = or - r0, dc = oc - c0;
+      if (pts.every(([r, c]) => set.has(`${r + dr},${c + dc}`))) return true;
+    }
+  }
+  return false;
+}
+
+// App State
+let PUZZLE = FALLBACK_PUZZLE;
+let CATALOG = null;
+let grid = [];
+let history = [];
+let activeTool = 1;
+let wrongCells = new Set();
+let activeHint = null;
+let hintsUsed = 0;
+let revealed = false;
+let solved = false;
+let startTime = Date.now();
+let elapsedSec = 0;
+let isDragging = false;
+let dragPaintVal = null;
+
+function storeKey(id) { return `rwk_play_v1_${id}`; }
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storeKey(PUZZLE.id || "default"), JSON.stringify({
+      grid, hintsUsed, elapsedSec, solved, revealed,
+    }));
+  } catch (_) {}
+}
+
+function loadProgress(id, n) {
+  try {
+    const raw = localStorage.getItem(storeKey(id || "default"));
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (Array.isArray(d.grid) && d.grid.length === n) return d;
+  } catch (_) {}
+  return null;
+}
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function computeCellPx(n) {
+  const avail = Math.min(window.innerWidth - 52, 500);
+  const maxPx = n <= 5 ? 60 : n <= 7 ? 52 : 42;
+  return Math.max(30, Math.min(maxPx, Math.floor((avail - 42) / n)));
+}
+
+function loadPuzzle(doc) {
+  PUZZLE = doc;
+  const n = PUZZLE.size;
+  const saved = loadProgress(PUZZLE.id, n);
+  grid = saved ? saved.grid : Array.from({ length: n }, () => Array(n).fill(null));
+  hintsUsed = saved ? (saved.hintsUsed || 0) : 0;
+  elapsedSec = saved ? (saved.elapsedSec || 0) : 0;
+  solved = saved ? Boolean(saved.solved) : false;
+  revealed = saved ? Boolean(saved.revealed) : false;
+  startTime = Date.now() - elapsedSec * 1000;
+  history = [];
+  activeTool = 1;
+  wrongCells.clear();
+  activeHint = null;
+
+  const isShaped = Array.isArray(PUZZLE.ship_shapes) && PUZZLE.ship_shapes.length > 0;
+  document.title = `${PUZZLE.title || "Nummernschiffe"} — Interaktiv spielen`;
+  document.getElementById("puzTitle").textContent = PUZZLE.title || "Nummernschiffe";
+  const parts = [
+    `${n} × ${n}`,
+    PUZZLE.level_label || "",
+    isShaped ? "Drehen & Spiegeln erlaubt" : `${PUZZLE.ship_lengths.length} Schiffe`,
+    PUZZLE.score != null ? `${PUZZLE.score} Pkt` : "",
+  ].filter(Boolean);
+  document.getElementById("puzSub").textContent = parts.join(" · ");
+  document.getElementById("footerNote").textContent =
+    `${PUZZLE.title || "Nummernschiffe"} · Rein deduktiv & eindeutig · ${PUZZLE.signature || "#Jochen V."}`;
+
+  const rules = [
+    isShaped
+      ? "Lege alle Schiffe ins Gitter; sie dürfen beliebig <strong>gedreht und gespiegelt</strong> werden."
+      : "Lege alle Schiffe waagerecht oder senkrecht ins Gitter.",
+    "Schiffe dürfen sich berühren, aber nicht überdecken.",
+    "Eine Zahl am Rand ist die <strong>Summe der Nummern</strong> aller Schiffe, die diese Zeile oder Spalte berühren – jedes Schiff zählt pro Linie nur <strong>einmal</strong>.",
+    "Wo am Rand keine Zahl steht, ist nichts vorgegeben.",
+  ];
+  document.getElementById("rulesList").innerHTML = rules.map((r) => `<li>${r}</li>`).join("");
+
+  document.getElementById("hintPanel").classList.add("hidden");
+  document.getElementById("copyFeedback").classList.add("hidden");
+  if (solved && !revealed) {
+    document.getElementById("winStats").textContent = `Zeit: ${formatTime(elapsedSec)} · Tipps genutzt: ${hintsUsed}`;
+    document.getElementById("winBanner").classList.remove("hidden");
+  } else {
+    document.getElementById("winBanner").classList.add("hidden");
+  }
+  document.getElementById("timer").textContent = formatTime(elapsedSec);
+  renderPicker();
+  render();
+}
+
+function renderPicker() {
+  const bar = document.getElementById("pickerBar");
+  if (!CATALOG || !Array.isArray(CATALOG.puzzles) || CATALOG.puzzles.length <= 1) {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  bar.innerHTML = CATALOG.puzzles.map((item) => {
+    const act = item.id === PUZZLE.id ? " active" : "";
+    return `<button type="button" class="btn${act}" data-pid="${item.id}">${item.title}</button>`;
+  }).join("");
+  bar.querySelectorAll("button[data-pid]").forEach((btn) => {
+    btn.addEventListener("click", () => selectCatalogPuzzle(btn.dataset.pid));
+  });
+}
+
+async function selectCatalogPuzzle(pid) {
+  if (!CATALOG) return;
+  const entry = CATALOG.puzzles.find((x) => x.id === pid);
+  if (!entry) return;
+  try {
+    const res = await fetch(entry.file, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const url = new URL(window.location.href);
+    url.searchParams.set("p", pid);
+    window.history.replaceState({}, "", url.toString());
+    loadPuzzle(data);
+  } catch (err) {
+    console.warn("Konnte Rätsel nicht laden:", err);
+  }
+}
+
+function shipStatus(shipIdx) {
+  const n = PUZZLE.size;
+  const k = shipIdx + 1;
+  const len = PUZZLE.ship_lengths[shipIdx];
+  const code = Array.isArray(PUZZLE.ship_shapes) ? PUZZLE.ship_shapes[shipIdx] : `I${len}`;
+  const pts = [];
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (grid[r][c] === k) pts.push([r, c]);
+  if (!pts.length) return { state: "open", count: 0, len };
+  const ok = fitsShape(code, len, pts);
+  if (pts.length === len && ok) return { state: "done", count: pts.length, len };
+  if (pts.length > len || !ok) return { state: "warn", count: pts.length, len };
+  return { state: "part", count: pts.length, len };
+}
+
+function lineSum(axis, idx) {
+  const n = PUZZLE.size;
+  const seen = new Set();
+  for (let i = 0; i < n; i++) {
+    const v = axis === "row" ? grid[idx][i] : grid[i][idx];
+    if (v > 0) seen.add(v);
+  }
+  let s = 0;
+  seen.forEach((v) => { s += v; });
+  return s;
+}
+
+function pushUndo() {
+  history.push(grid.map((r) => r.slice()));
+  if (history.length > 100) history.shift();
+}
+
+function checkSolved() {
+  const n = PUZZLE.size;
+  const sol = PUZZLE.solution;
+  if (Array.isArray(sol)) {
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (sol[r][c] > 0 && grid[r][c] !== sol[r][c]) return;
+        if (sol[r][c] === 0 && grid[r][c] !== null && grid[r][c] !== 0) return;
+      }
+    }
+  } else {
+    // Fallback rule-based check if a JSON without solution is loaded
+    for (let i = 0; i < PUZZLE.ship_lengths.length; i++) {
+      if (shipStatus(i).state !== "done") return;
+    }
+    for (let i = 0; i < n; i++) {
+      if (PUZZLE.row_sums[i] !== null && lineSum("row", i) !== PUZZLE.row_sums[i]) return;
+      if (PUZZLE.col_sums[i] !== null && lineSum("col", i) !== PUZZLE.col_sums[i]) return;
+    }
+  }
+  solved = true;
+  activeHint = null;
+  wrongCells.clear();
+  document.getElementById("hintPanel").classList.add("hidden");
+  if (!revealed) {
+    document.getElementById("winStats").textContent =
+      `Zeit: ${formatTime(elapsedSec)} · Tipps genutzt: ${hintsUsed}`;
+    document.getElementById("winBanner").classList.remove("hidden");
+  }
+  saveProgress();
+}
+
+function miniPolyominoSvg(code, len, pal) {
+  const cells = shapeCells(code, len);
+  const h = Math.max(...cells.map((p) => p[0])) + 1;
+  const w = Math.max(...cells.map((p) => p[1])) + 1;
+  const cs = w >= 5 ? 10 : 12.5;
+  const pad = 1.5;
+  const svgW = w * cs + pad * 2;
+  const svgH = h * cs + pad * 2;
+  const rects = cells.map(([r, c]) =>
+    `<rect x="${pad + c * cs}" y="${pad + r * cs}" width="${cs}" height="${cs}" rx="2.5" fill="${pal.fill}" stroke="#16262e" stroke-width="1.4"/>`
+  ).join("");
+  return `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="flex-shrink:0;">${rects}</svg>`;
+}
+
+function render() {
+  const n = PUZZLE.size;
+  const cellPx = computeCellPx(n);
+  document.documentElement.style.setProperty("--cell-px", `${cellPx}px`);
+  const board = document.getElementById("board");
+  const cluePx = Math.max(34, Math.round(cellPx * 0.74));
+  board.style.gridTemplateColumns = `${cluePx}px repeat(${n}, ${cellPx}px)`;
+  board.style.gridTemplateRows = `${cluePx}px repeat(${n}, ${cellPx}px)`;
+
+  const focusAxis = activeHint && activeHint.focus_line ? activeHint.focus_line.axis : null;
+  const focusIdx = activeHint && activeHint.focus_line ? activeHint.focus_line.index : -1;
+  const hintTargets = new Set(
+    activeHint && Array.isArray(activeHint.actions) ? activeHint.actions.map((a) => `${a.r},${a.c}`) : []
+  );
+
+  let html = `<div></div>`;
+  for (let c = 0; c < n; c++) {
+    const target = PUZZLE.col_sums[c];
+    const cur = lineSum("col", c);
+    let cls = "clue-cell";
+    if (focusAxis === "col" && focusIdx === c) cls += " focus-line";
+    if (target !== null) {
+      if (cur === target) cls += " sum-ok";
+      else if (cur > target) cls += " sum-over";
+    }
+    html += `<div class="${cls}">${target !== null ? target : ""}</div>`;
+  }
+
+  for (let r = 0; r < n; r++) {
+    const rTarget = PUZZLE.row_sums[r];
+    const rCur = lineSum("row", r);
+    let rCls = "clue-cell";
+    if (focusAxis === "row" && focusIdx === r) rCls += " focus-line";
+    if (rTarget !== null) {
+      if (rCur === rTarget) rCls += " sum-ok";
+      else if (rCur > rTarget) rCls += " sum-over";
+    }
+    html += `<div class="${rCls}">${rTarget !== null ? rTarget : ""}</div>`;
+
+    for (let c = 0; c < n; c++) {
+      const v = grid[r][c];
+      let cls = "grid-cell";
+      if (r === 0) cls += " edge-t";
+      if (r === n - 1) cls += " edge-b";
+      if (c === 0) cls += " edge-l";
+      if (c === n - 1) cls += " edge-r";
+      if (((focusAxis === "row" && focusIdx === r) || (focusAxis === "col" && focusIdx === c)) && v === null) {
+        cls += " focus-line";
+      }
+      if (hintTargets.has(`${r},${c}`)) cls += " hint-target";
+      if (wrongCells.has(`${r},${c}`)) cls += " wrong-cell";
+
+      let inner = "";
+      if (v > 0) {
+        const pal = PALETTE[(v - 1) % PALETTE.length];
+        const jT = r > 0 && grid[r - 1][c] === v ? " join-t" : "";
+        const jB = r < n - 1 && grid[r + 1][c] === v ? " join-b" : "";
+        const jL = c > 0 && grid[r][c - 1] === v ? " join-l" : "";
+        const jR = c < n - 1 && grid[r][c + 1] === v ? " join-r" : "";
+        inner = `<div class="ship-fill${jT}${jB}${jL}${jR}" style="background:${pal.fill};color:${pal.ink};">${v}</div>`;
+      } else if (v === 0) {
+        inner = `<span class="water-mark">×</span>`;
+      }
+      html += `<div class="${cls}" data-r="${r}" data-c="${c}" role="gridcell">${inner}</div>`;
+    }
+  }
+  board.innerHTML = html;
+
+  const fleetBar = document.getElementById("fleetBar");
+  fleetBar.innerHTML = PUZZLE.ship_lengths.map((len, i) => {
+    const k = i + 1;
+    const code = Array.isArray(PUZZLE.ship_shapes) ? PUZZLE.ship_shapes[i] : `I${len}`;
+    const pal = PALETTE[i % PALETTE.length];
+    const st = shipStatus(i);
+    const act = activeTool === k ? " active" : "";
+    const txt = st.state === "done" ? "✓" : st.state === "warn" ? "!" : `${st.count}/${st.len}`;
+    return `
+      <button type="button" data-tool="${k}" class="ship-btn${act}">
+        <span class="ship-num" style="background:${pal.fill};color:${pal.ink};">${k}</span>
+        ${miniPolyominoSvg(code, len, pal)}
+        <span class="ship-stat ${st.state}">${txt}</span>
+      </button>
+    `;
+  }).join("");
+
+  fleetBar.querySelectorAll("button[data-tool]").forEach((btn) => {
+    btn.addEventListener("click", () => { activeTool = Number(btn.dataset.tool); render(); });
+  });
+
+  document.getElementById("btnWater").classList.toggle("active", activeTool === 0);
+  document.getElementById("btnErase").classList.toggle("active", activeTool === -1);
+  document.getElementById("activeToolLabel").textContent =
+    activeTool > 0 ? `Schiff ${activeTool} aktiv`
+    : activeTool === 0 ? "Wasser (×) aktiv"
+    : "Radiergummi aktiv";
+}
+
+// Pointer tap + drag painting
+const boardEl = document.getElementById("board");
+boardEl.addEventListener("pointerdown", (e) => {
+  const cell = e.target.closest(".grid-cell[data-r]");
+  if (!cell || solved || e.button === 2) return;
+  e.preventDefault();
+  const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+  const targetVal = activeTool === -1 ? null : activeTool;
+  dragPaintVal = grid[r][c] === targetVal ? null : targetVal;
+  isDragging = true;
+  pushUndo();
+  grid[r][c] = dragPaintVal;
+  wrongCells.delete(`${r},${c}`);
+  checkSolved();
+  saveProgress();
+  render();
+});
+
+boardEl.addEventListener("pointermove", (e) => {
+  if (!isDragging || solved) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const cell = el && el.closest && el.closest(".grid-cell[data-r]");
+  if (!cell) return;
+  const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+  if (grid[r][c] !== dragPaintVal) {
+    grid[r][c] = dragPaintVal;
+    wrongCells.delete(`${r},${c}`);
+    checkSolved();
+    saveProgress();
+    render();
+  }
+});
+window.addEventListener("pointerup", () => { isDragging = false; });
+window.addEventListener("pointercancel", () => { isDragging = false; });
+
+boardEl.addEventListener("contextmenu", (e) => {
+  const cell = e.target.closest(".grid-cell[data-r]");
+  if (!cell || solved) return;
+  e.preventDefault();
+  const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+  pushUndo();
+  grid[r][c] = grid[r][c] === 0 ? null : 0;
+  wrongCells.delete(`${r},${c}`);
+  checkSolved();
+  saveProgress();
+  render();
+});
+
+// Controls
+document.getElementById("btnWater").addEventListener("click", () => { activeTool = 0; render(); });
+document.getElementById("btnErase").addEventListener("click", () => { activeTool = -1; render(); });
+document.getElementById("btnRules").addEventListener("click", () => {
+  document.getElementById("rulesPanel").classList.toggle("hidden");
+});
+document.getElementById("btnCloseRules").addEventListener("click", () => {
+  document.getElementById("rulesPanel").classList.add("hidden");
+});
+document.getElementById("btnTheme").addEventListener("click", () => {
+  const dark = document.documentElement.classList.toggle("dark");
+  document.getElementById("btnTheme").textContent = dark ? "☀" : "☾";
+  try { localStorage.setItem("rwk_play_theme", dark ? "dark" : "light"); } catch (_) {}
+});
+document.getElementById("btnUndo").addEventListener("click", () => {
+  if (!history.length || solved) return;
+  grid = history.pop();
+  wrongCells.clear();
+  saveProgress();
+  render();
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  const n = PUZZLE.size;
+  grid = Array.from({ length: n }, () => Array(n).fill(null));
+  history = [];
+  wrongCells.clear();
+  activeHint = null;
+  solved = false;
+  revealed = false;
+  hintsUsed = 0;
+  elapsedSec = 0;
+  startTime = Date.now();
+  document.getElementById("winBanner").classList.add("hidden");
+  document.getElementById("hintPanel").classList.add("hidden");
+  document.getElementById("copyFeedback").classList.add("hidden");
+  saveProgress();
+  render();
+});
+
+function findWrongCells() {
+  if (!Array.isArray(PUZZLE.solution)) return [];
+  const out = [];
+  for (let r = 0; r < PUZZLE.size; r++) {
+    for (let c = 0; c < PUZZLE.size; c++) {
+      const v = grid[r][c];
+      if (v !== null && v !== PUZZLE.solution[r][c]) out.push(`${r},${c}`);
+    }
+  }
+  return out;
+}
+
+document.getElementById("btnCheck").addEventListener("click", () => {
+  if (solved) return;
+  const wrong = findWrongCells();
+  wrongCells = new Set(wrong);
+  activeHint = null;
+  const panel = document.getElementById("hintPanel");
+  document.getElementById("hintActionRow").classList.add("hidden");
+  if (wrong.length > 0) {
+    document.getElementById("hintTitle").textContent = `${wrong.length} ${wrong.length === 1 ? "Feld stimmt" : "Felder stimmen"} noch nicht`;
+    document.getElementById("hintBullets").innerHTML = `<li>Die rot umrandeten Felder weichen von der eindeutigen Lösung ab.</li>`;
+  } else {
+    document.getElementById("hintTitle").textContent = "Bisher alles fehlerfrei!";
+    document.getElementById("hintBullets").innerHTML = `<li>Alle bisherigen Einträge passen perfekt. Weiter so!</li>`;
+  }
+  panel.classList.remove("hidden");
+  render();
+});
+
+document.getElementById("btnHint").addEventListener("click", () => {
+  if (solved) return;
+  const wrong = findWrongCells();
+  const panel = document.getElementById("hintPanel");
+  if (wrong.length > 0) {
+    wrongCells = new Set(wrong);
+    activeHint = null;
+    document.getElementById("hintTitle").textContent = "Zuerst Fehleinträge korrigieren";
+    document.getElementById("hintBullets").innerHTML = `<li>${wrong.length} eingetragene ${wrong.length === 1 ? "Stelle passt" : "Stellen passen"} nicht zur Lösung (rot markiert).</li>`;
+    document.getElementById("hintActionRow").classList.add("hidden");
+    panel.classList.remove("hidden");
+    render();
+    return;
+  }
+  const hints = Array.isArray(PUZZLE.hints) ? PUZZLE.hints : [];
+  let next = hints.find((h) => Array.isArray(h.actions) && h.actions.some((a) => grid[a.r][a.c] !== a.value));
+  if (!next && Array.isArray(PUZZLE.solution)) {
+    // Generic fallback: reveal next unplaced ship
+    for (let k = 1; k <= PUZZLE.ship_lengths.length; k++) {
+      const acts = [];
+      for (let r = 0; r < PUZZLE.size; r++) {
+        for (let c = 0; c < PUZZLE.size; c++) {
+          if (PUZZLE.solution[r][c] === k && grid[r][c] !== k) acts.push({ r, c, value: k });
+        }
+      }
+      if (acts.length) {
+        next = {
+          headline: `Schiff ${k} platzieren`,
+          focus_line: null,
+          bullets: [`Schiff ${k} liegt eindeutig auf den gelb markierten Feldern.`],
+          actions: acts,
+        };
+        break;
+      }
+    }
+  }
+  if (!next) return;
+  hintsUsed += 1;
+  activeHint = next;
+  document.getElementById("hintTitle").textContent = next.headline || "Nächster Schritt";
+  const bullets = Array.isArray(next.bullets) && next.bullets.length ? next.bullets : [next.explanation || ""];
+  document.getElementById("hintBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
+  document.getElementById("hintActionRow").classList.remove("hidden");
+  panel.classList.remove("hidden");
+  saveProgress();
+  render();
+});
+
+document.getElementById("btnApplyHint").addEventListener("click", () => {
+  if (!activeHint || solved) return;
+  pushUndo();
+  for (const a of activeHint.actions || []) grid[a.r][a.c] = a.value;
+  activeHint = null;
+  document.getElementById("hintPanel").classList.add("hidden");
+  checkSolved();
+  saveProgress();
+  render();
+});
+
+document.getElementById("btnCloseHint").addEventListener("click", () => {
+  activeHint = null;
+  document.getElementById("hintPanel").classList.add("hidden");
+  render();
+});
+
+document.getElementById("btnReveal").addEventListener("click", () => {
+  if (!Array.isArray(PUZZLE.solution)) return;
+  if (!solved && !window.confirm("Lösung wirklich anzeigen?")) return;
+  pushUndo();
+  revealed = true;
+  grid = PUZZLE.solution.map((row) => row.map((v) => v));
+  solved = true;
+  activeHint = null;
+  wrongCells.clear();
+  document.getElementById("hintPanel").classList.add("hidden");
+  saveProgress();
+  render();
+});
+
+document.getElementById("btnShareX").addEventListener("click", async () => {
+  const emojis = PUZZLE.ship_lengths.map((_, i) => PALETTE[i % PALETTE.length].emoji).join("");
+  const txt = [
+    `${PUZZLE.title || "Nummernschiffe"} 🚢`,
+    `✅ Gelöst in ${formatTime(elapsedSec)} · 💡 ${hintsUsed} ${hintsUsed === 1 ? "Tipp" : "Tipps"}`,
+    `${emojis} ${PUZZLE.size}×${PUZZLE.size}${PUZZLE.level_label ? " · " + PUZZLE.level_label : ""}`,
+    window.location.href.startsWith("http") ? window.location.href : "",
+  ].filter(Boolean).join("\n");
+  const fb = document.getElementById("copyFeedback");
+  try {
+    await navigator.clipboard.writeText(txt);
+    fb.textContent = "In die Zwischenablage kopiert! Einfach auf X einfügen:\n" + txt;
+  } catch (_) {
+    fb.textContent = txt;
+  }
+  fb.classList.remove("hidden");
+});
+
+window.addEventListener("keydown", (e) => {
+  const maxS = PUZZLE.ship_lengths.length;
+  if (e.key >= "1" && e.key <= "9") {
+    const d = Number(e.key);
+    if (d <= maxS) { activeTool = d; render(); }
+  } else if (e.key === "0" && maxS >= 10) {
+    activeTool = 10; render();
+  } else if (e.key.toLowerCase() === "x" || e.key === " ") {
+    e.preventDefault(); activeTool = 0; render();
+  } else if (e.key === "Backspace" || e.key === "Delete") {
+    activeTool = -1; render();
+  } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    if (history.length && !solved) { grid = history.pop(); saveProgress(); render(); }
+  }
+});
+
+window.addEventListener("resize", render);
+
+setInterval(() => {
+  if (!solved) {
+    elapsedSec = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById("timer").textContent = formatTime(elapsedSec);
+  }
+}, 500);
+
+// Init theme & load catalog / requested puzzle
+(async function init() {
+  try {
+    const savedTheme = localStorage.getItem("rwk_play_theme");
+    if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+      document.getElementById("btnTheme").textContent = "☀";
+    }
+  } catch (_) {}
+
+  const params = new URLSearchParams(window.location.search);
+  const reqId = params.get("p");
+  try {
+    const res = await fetch("puzzles/index.json", { cache: "no-store" });
+    if (res.ok) {
+      CATALOG = await res.json();
+      const targetId = reqId || CATALOG.default || (CATALOG.puzzles[0] && CATALOG.puzzles[0].id);
+      const entry = (CATALOG.puzzles || []).find((x) => x.id === targetId) || (CATALOG.puzzles || [])[0];
+      if (entry) {
+        const pRes = await fetch(entry.file, { cache: "no-store" });
+        if (pRes.ok) {
+          loadPuzzle(await pRes.json());
+          return;
+        }
+      }
+    }
+  } catch (_) {}
+  loadPuzzle(FALLBACK_PUZZLE);
+})();
+</script>
+</body>
+</html>

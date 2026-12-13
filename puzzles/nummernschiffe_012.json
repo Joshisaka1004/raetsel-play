@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "id": "nummernschiffe_012",
+  "title": "Nummernschiffe · Sonderformen #012",
+  "family": "battle",
+  "level": "medium",
+  "level_label": "Mittel",
+  "score": 216,
+  "signature": "#Jochen V.",
+  "size": 5,
+  "ship_lengths": [
+    3,
+    3,
+    4,
+    4,
+    4
+  ],
+  "ship_shapes": [
+    "L3",
+    "L3",
+    "L4",
+    "L4",
+    "O4"
+  ],
+  "row_sums": [
+    5,
+    null,
+    4,
+    null,
+    6
+  ],
+  "col_sums": [
+    2,
+    null,
+    null,
+    10,
+    4
+  ],
+  "solution": [
+    [
+      0,
+      0,
+      5,
+      5,
+      0
+    ],
+    [
+      0,
+      3,
+      5,
+      5,
+      0
+    ],
+    [
+      0,
+      3,
+      1,
+      1,
+      0
+    ],
+    [
+      2,
+      3,
+      3,
+      1,
+      4
+    ],
+    [
+      2,
+      2,
+      4,
+      4,
+      4
+    ]
+  ],
+  "hints": [
+    {
+      "tier": 1,
+      "technique": "line_bounds",
+      "headline": "Randsummen-Schranken",
+      "explanation": "Vorbedingung für Schiff 2: Spalte 1 (Summe 2): Schiff 2 muss berühren (48 Lagen gestrichen). In Zeile 3 (Summe 4) sind bereits sicher: Schiff 3 (3 = 3) → Restsumme 4 − 3 = 1. Mit Schiff 2 ergäbe sich mindestens 3 + 2 = 5 > 4 → Schiff 2 darf diese Linie nicht berühren. Ergebnis: Auf R3C1, R3C5 passt kein Schiff mehr → sicher Wasser (×).",
+      "bullets": [
+        "Vorbedingung für Schiff 2: Spalte 1 (Summe 2): Schiff 2 muss berühren (48 Lagen gestrichen).",
+        "In Zeile 3 (Summe 4) sind bereits sicher: Schiff 3 (3 = 3) → Restsumme 4 − 3 = 1.",
+        "Mit Schiff 2 ergäbe sich mindestens 3 + 2 = 5 > 4 → Schiff 2 darf diese Linie nicht berühren.",
+        "Ergebnis: Auf R3C1, R3C5 passt kein Schiff mehr → sicher Wasser (×)."
+      ],
+      "focus_line": {
+        "axis": "row",
+        "index": 2
+      },
+      "actions": [
+        {
+          "r": 2,
+          "c": 0,
+          "value": 0,
+          "label": "Wasser (leer)"
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "value": 0,
+          "label": "Wasser (leer)"
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "technique": "line_subsets",
+      "headline": "Teilmengen einer Linie → Schiff 5",
+      "explanation": "Vorbedingung für Schiff 5: Spalte 1 (Summe 2): Schiff 5 darf nicht berühren (2 Lagen gestrichen). Vorbedingung für Schiff 5: Spalte 5 (Summe 4): Schiff 5 darf nicht berühren (2 Lagen gestrichen). Vorbedingung für Schiff 5: Spalte 4 (Summe 10): Schiff 5 muss berühren (2 Lagen gestrichen). Vorbedingung für Schiff 4: Spalte 4 (Summe 10): Schiff 4 muss berühren (12 Lagen gestrichen). Vorbedingung für Schiff 4: Spalte 5 (Summe 4): Schiff 4 muss berühren (28 Lagen gestrichen). Vorbedingung für Schiff 4: Zeile 3 (Summe 4): Schiff 4 darf nicht berühren (6 Lagen gestrichen). In Zeile 1 (Summe 5) liegt noch kein Schiff sicher fest (Zielsumme 5). Aus den noch möglichen Schiffen {2, 3, 4, 5} lässt sich die Restsumme 5 nur als {2+3}, {5} bilden → Schiff 4 darf diese Linie nicht berühren. Für Schiff 5 bleibt damit genau eine gültige Lage übrig: R1C3, R1C4, R2C3, R2C4. Ergebnis: Schiff 5 liegt eindeutig auf R1C3, R1C4, R2C3, R2C4 (eintragen: R1C3, R1C4, R2C3, R2C4).",
+      "bullets": [
+        "Vorbedingung für Schiff 5: Spalte 1 (Summe 2): Schiff 5 darf nicht berühren (2 Lagen gestrichen).",
+        "Vorbedingung für Schiff 5: Spalte 5 (Summe 4): Schiff 5 darf nicht berühren (2 Lagen gestrichen).",
+        "Vorbedingung für Schiff 5: Spalte 4 (Summe 10): Schiff 5 muss berühren (2 Lagen gestrichen).",
+        "Vorbedingung für Schiff 4: Spalte 4 (Summe 10): Schiff 4 muss berühren (12 Lagen gestrichen).",
+        "Vorbedingung für Schiff 4: Spalte 5 (Summe 4): Schiff 4 muss berühren (28 Lagen gestrichen).",
+        "Vorbedingung für Schiff 4: Zeile 3 (Summe 4): Schiff 4 darf nicht berühren (6 Lagen gestrichen).",
+        "In Zeile 1 (Summe 5) liegt noch kein Schiff sicher fest (Zielsumme 5).",
+        "Aus den noch möglichen Schiffen {2, 3, 4, 5} lässt sich die Restsumme 5 nur als {2+3}, {5} bilden → Schiff 4 darf diese Linie nicht berühren.",
+        "Für Schiff 5 bleibt damit genau eine gültige Lage übrig: R1C3, R1C4, R2C3, R2C4.",
+        "Ergebnis: Schiff 5 liegt eindeutig auf R1C3, R1C4, R2C3, R2C4 (eintragen: R1C3, R1C4, R2C3, R2C4)."
+      ],
+      "focus_line": {
+        "axis": "row",
+        "index": 0
+      },
+      "actions": [
+        {
+          "r": 0,
+          "c": 2,
+          "value": 5,
+          "label": "Schiff 5"
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "value": 5,
+          "label": "Schiff 5"
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "value": 5,
+          "label": "Schiff 5"
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "value": 5,
+          "label": "Schiff 5"
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "technique": "line_bounds",
+      "headline": "Randsummen-Schranken",
+      "explanation": "In Zeile 1 (Summe 5) sind bereits sicher: Schiff 5 (5 = 5) → Restsumme 5 − 5 = 0. Mit Schiff 1 ergäbe sich mindestens 5 + 1 = 6 > 5 → Schiff 1 darf diese Linie nicht berühren. Ergebnis: Auf R1C1, R1C2, R1C5, R2C5 passt kein Schiff mehr → sicher Wasser (×).",
+      "bullets": [
+        "In Zeile 1 (Summe 5) sind bereits sicher: Schiff 5 (5 = 5) → Restsumme 5 − 5 = 0.",
+        "Mit Schiff 1 ergäbe sich mindestens 5 + 1 = 6 > 5 → Schiff 1 darf diese Linie nicht berühren.",
+        "Ergebnis: Auf R1C1, R1C2, R1C5, R2C5 passt kein Schiff mehr → sicher Wasser (×)."
+      ],
+      "focus_line": {
+        "axis": "row",
+        "index": 0
+      },
+      "actions": [
+        {
+          "r": 0,
+          "c": 0,
+          "value": 0,
+          "label": "Wasser (leer)"
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "value": 0,
+          "label": "Wasser (leer)"
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "value": 0,
+          "label": "Wasser (leer)"
+        },
+        {
+          "r": 1,
+          "c": 4,
+          "value": 0,
+          "label": "Wasser (leer)"
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "technique": "line_bounds",
+      "headline": "Randsummen-Schranken → Schiff 3",
+      "explanation": "Vorbedingung für Schiff 3: Spalte 1 (Summe 2): Schiff 3 darf nicht berühren (8 Lagen gestrichen). Vorbedingung für Schiff 3: Spalte 4 (Summe 10): Schiff 3 darf nicht berühren (19 Lagen gestrichen). Vorbedingung für Schiff 2: Spalte 1 (Summe 2): Schiff 2 muss berühren (22 Lagen gestrichen). In Zeile 3 (Summe 4) sind bereits sicher: Schiff 3 (3 = 3) → Restsumme 4 − 3 = 1. Mit Schiff 2 ergäbe sich mindestens 3 + 2 = 5 > 4 → Schiff 2 darf diese Linie nicht berühren. Für Schiff 3 bleibt damit genau eine gültige Lage übrig: R2C2, R3C2, R4C2, R4C3. Ergebnis: Schiff 3 liegt eindeutig auf R2C2, R3C2, R4C2, R4C3 (eintragen: R2C2, R3C2, R4C2, R4C3).",
+      "bullets": [
+        "Vorbedingung für Schiff 3: Spalte 1 (Summe 2): Schiff 3 darf nicht berühren (8 Lagen gestrichen).",
+        "Vorbedingung für Schiff 3: Spalte 4 (Summe 10): Schiff 3 darf nicht berühren (19 Lagen gestrichen).",
+        "Vorbedingung für Schiff 2: Spalte 1 (Summe 2): Schiff 2 muss berühren (22 Lagen gestrichen).",
+        "In Zeile 3 (Summe 4) sind bereits sicher: Schiff 3 (3 = 3) → Restsumme 4 − 3 = 1.",
+        "Mit Schiff 2 ergäbe sich mindestens 3 + 2 = 5 > 4 → Schiff 2 darf diese Linie nicht berühren.",
+        "Für Schiff 3 bleibt damit genau eine gültige Lage übrig: R2C2, R3C2, R4C2, R4C3.",
+        "Ergebnis: Schiff 3 liegt eindeutig auf R2C2, R3C2, R4C2, R4C3 (eintragen: R2C2, R3C2, R4C2, R4C3)."
+      ],
+      "focus_line": {
+        "axis": "row",
+        "index": 2
+      },
+      "actions": [
+        {
+          "r": 1,
+          "c": 1,
+          "value": 3,
+          "label": "Schiff 3"
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "value": 3,
+          "label": "Schiff 3"
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "value": 3,
+          "label": "Schiff 3"
+        },
+        {
+          "r": 3,
+          "c": 2,
+          "value": 3,
+          "label": "Schiff 3"
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "technique": "line_bounds",
+      "headline": "Randsummen-Schranken → Schiff 2",
+      "explanation": "In Zeile 3 (Summe 4) sind bereits sicher: Schiff 3 (3 = 3) → Restsumme 4 − 3 = 1. Mit Schiff 2 ergäbe sich mindestens 3 + 2 = 5 > 4 → Schiff 2 darf diese Linie nicht berühren. Ergebnis: Schiff 2 (Form L3 (3er-Winkel)) liegt eindeutig auf R4C1, R5C1, R5C2! Für Schiff 2 bleibt damit genau eine gültige Lage übrig: R4C1, R5C1, R5C2. Zusätzlich im selben Schritt: Spalte 4 (Summe 10): Schiff 2 darf nicht berühren (5 Lagen gestrichen). → Schiff 2 liegt eindeutig auf R4C1, R5C1, R5C2. Ergebnis: Schiff 2 liegt eindeutig auf R4C1, R5C1, R5C2 (eintragen: R4C1, R5C1, R5C2).",
+      "bullets": [
+        "In Zeile 3 (Summe 4) sind bereits sicher: Schiff 3 (3 = 3) → Restsumme 4 − 3 = 1.",
+        "Mit Schiff 2 ergäbe sich mindestens 3 + 2 = 5 > 4 → Schiff 2 darf diese Linie nicht berühren.",
+        "Ergebnis: Schiff 2 (Form L3 (3er-Winkel)) liegt eindeutig auf R4C1, R5C1, R5C2!",
+        "Für Schiff 2 bleibt damit genau eine gültige Lage übrig: R4C1, R5C1, R5C2.",
+        "Zusätzlich im selben Schritt: Spalte 4 (Summe 10): Schiff 2 darf nicht berühren (5 Lagen gestrichen). → Schiff 2 liegt eindeutig auf R4C1, R5C1, R5C2.",
+        "Ergebnis: Schiff 2 liegt eindeutig auf R4C1, R5C1, R5C2 (eintragen: R4C1, R5C1, R5C2)."
+      ],
+      "focus_line": {
+        "axis": "row",
+        "index": 2
+      },
+      "actions": [
+        {
+          "r": 3,
+          "c": 0,
+          "value": 2,
+          "label": "Schiff 2"
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "value": 2,
+          "label": "Schiff 2"
+        },
+        {
+          "r": 4,
+          "c": 1,
+          "value": 2,
+          "label": "Schiff 2"
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "technique": "mandatory_cells",
+      "headline": "Schiff 4 direkt festlegbar",
+      "explanation": "Alle 4 noch möglichen Lagen von Schiff 4 (Form L4 (4er-Winkel)) überdecken zwingend R5C4. Ergebnis: Trage Schiff 4 auf R5C4 ein.",
+      "bullets": [
+        "Alle 4 noch möglichen Lagen von Schiff 4 (Form L4 (4er-Winkel)) überdecken zwingend R5C4.",
+        "Ergebnis: Trage Schiff 4 auf R5C4 ein."
+      ],
+      "focus_line": null,
+      "actions": [
+        {
+          "r": 4,
+          "c": 3,
+          "value": 4,
+          "label": "Schiff 4"
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "technique": "mandatory_cells",
+      "headline": "Schiff 1 direkt festlegbar",
+      "explanation": "Alle 3 noch möglichen Lagen von Schiff 1 (Form L3 (3er-Winkel)) überdecken zwingend R4C4. Ergebnis: Trage Schiff 1 auf R4C4 ein.",
+      "bullets": [
+        "Alle 3 noch möglichen Lagen von Schiff 1 (Form L3 (3er-Winkel)) überdecken zwingend R4C4.",
+        "Ergebnis: Trage Schiff 1 auf R4C4 ein."
+      ],
+      "focus_line": null,
+      "actions": [
+        {
+          "r": 3,
+          "c": 3,
+          "value": 1,
+          "label": "Schiff 1"
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "technique": "mandatory_cells",
+      "headline": "Schiff 4 direkt festlegbar",
+      "explanation": "Mit deinen bisherigen Einträgen gibt es für Schiff 4 (Form L4 (4er-Winkel)) nur noch eine einzige mögliche Lage: R4C5, R5C3, R5C4, R5C5. Ergebnis: Ergänze Schiff 4 auf R4C5, R5C3, R5C5.",
+      "bullets": [
+        "Mit deinen bisherigen Einträgen gibt es für Schiff 4 (Form L4 (4er-Winkel)) nur noch eine einzige mögliche Lage: R4C5, R5C3, R5C4, R5C5.",
+        "Ergebnis: Ergänze Schiff 4 auf R4C5, R5C3, R5C5."
+      ],
+      "focus_line": null,
+      "actions": [
+        {
+          "r": 3,
+          "c": 4,
+          "value": 4,
+          "label": "Schiff 4"
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "value": 4,
+          "label": "Schiff 4"
+        },
+        {
+          "r": 4,
+          "c": 4,
+          "value": 4,
+          "label": "Schiff 4"
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "technique": "mandatory_cells",
+      "headline": "Schiff 1 direkt festlegbar",
+      "explanation": "Mit deinen bisherigen Einträgen gibt es für Schiff 1 (Form L3 (3er-Winkel)) nur noch eine einzige mögliche Lage: R3C3, R3C4, R4C4. Ergebnis: Ergänze Schiff 1 auf R3C3–R3C4.",
+      "bullets": [
+        "Mit deinen bisherigen Einträgen gibt es für Schiff 1 (Form L3 (3er-Winkel)) nur noch eine einzige mögliche Lage: R3C3, R3C4, R4C4.",
+        "Ergebnis: Ergänze Schiff 1 auf R3C3–R3C4."
+      ],
+      "focus_line": null,
+      "actions": [
+        {
+          "r": 2,
+          "c": 2,
+          "value": 1,
+          "label": "Schiff 1"
+        },
+        {
+          "r": 2,
+          "c": 3,
+          "value": 1,
+          "label": "Schiff 1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "default": "nummernschiffe_012",
+  "puzzles": [
+    {
+      "id": "nummernschiffe_012",
+      "title": "Nummernschiffe · Sonderformen #012",
+      "subtitle": "5 × 5 · Mittel · Winkel & Ponton",
+      "file": "puzzles/nummernschiffe_012.json"
+    }
+  ]
+}
