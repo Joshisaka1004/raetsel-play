@@ -26,6 +26,8 @@
       --ok-bg: #ecfdf5;
       --err: #dc2626;
       --err-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
       --focus: #e0f2fe;
       --cell-bg: #ffffff;
       --cell-line: #94a3b8;
@@ -43,25 +45,31 @@
       --ok-bg: #052e16;
       --err: #f87171;
       --err-bg: #450a0a;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
       --focus: #0c4a6e;
       --cell-bg: #f8fafc;
       --cell-line: #94a3b8;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       margin: 0;
-      padding: 16px 12px 32px;
+      padding: 14px 12px 34px;
       background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
     }
     .app {
       max-width: 560px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .topbar {
       display: flex;
@@ -71,7 +79,7 @@
     }
     .title-wrap h1 {
       margin: 0;
-      font-size: 19px;
+      font-size: 18.5px;
       line-height: 1.25;
       letter-spacing: -0.01em;
     }
@@ -88,22 +96,34 @@
     }
     .pill, .btn {
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: var(--card);
       color: var(--ink);
-      padding: 7px 11px;
+      padding: 8px 12px;
+      min-height: 38px;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.06s ease, opacity 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
-    .btn:hover { opacity: 0.88; }
-    .btn:active { transform: scale(0.97); }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
     .btn.primary {
       background: var(--primary);
       color: var(--primary-ink);
       border-color: var(--primary);
+    }
+    .btn.confirm-armed {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn);
     }
     .btn.active {
       box-shadow: 0 0 0 2.5px var(--primary);
@@ -112,18 +132,19 @@
     .pill.timer {
       font-variant-numeric: tabular-nums;
       cursor: default;
-      padding: 7px 10px;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px 14px;
+      padding: 15px 12px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .hidden { display: none !important; }
 
-    /* Puzzle picker (shown automatically when catalog has >1 puzzle) */
     .picker-bar {
       display: flex;
       gap: 6px;
@@ -132,14 +153,17 @@
     }
     .picker-bar .btn { white-space: nowrap; }
 
-    /* Info / Hint / Victory banners */
     .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.48;
+      width: 100%;
+    }
+    .panel.standalone {
+      background: var(--card);
     }
     .panel ul {
       margin: 6px 0 0;
@@ -182,6 +206,7 @@
       font-weight: 600;
       color: var(--ok);
       white-space: pre-line;
+      word-break: break-word;
     }
 
     /* Board */
@@ -189,7 +214,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
     }
     .board-scroll {
       max-width: 100%;
@@ -212,7 +237,7 @@
       font-variant-numeric: tabular-nums;
       border-radius: 8px;
       color: var(--ink);
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
     .clue-cell.focus-line { background: var(--focus); }
     .clue-cell.sum-ok { color: var(--ok); }
@@ -280,19 +305,23 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 10px;
+      padding: 7px 11px;
+      min-height: 42px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--bg);
       color: var(--ink);
       cursor: pointer;
       font-family: inherit;
-      transition: transform 0.08s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.06s ease, box-shadow 0.12s ease, border-color 0.12s ease;
     }
+    .ship-btn:active { transform: scale(0.96); }
     .ship-btn.active {
       box-shadow: 0 0 0 2.5px var(--primary);
       border-color: var(--primary);
-      transform: translateY(-1px);
     }
     .ship-num {
       width: 22px;
@@ -304,7 +333,9 @@
       justify-content: center;
       font-size: 12.5px;
       font-weight: 800;
+      pointer-events: none;
     }
+    .ship-btn svg, .ship-stat { pointer-events: none; }
     .ship-stat {
       font-size: 11.5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -318,7 +349,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       padding-top: 12px;
       border-top: 1px dashed var(--border);
     }
@@ -328,10 +359,10 @@
       color: var(--muted);
     }
     @media (max-width: 440px) {
-      body { padding: 10px 8px 26px; }
+      body { padding: 10px 8px 28px; }
       .card { padding: 12px 10px; border-radius: 14px; }
-      .title-wrap h1 { font-size: 17px; }
-      .btn, .pill { padding: 6px 9px; font-size: 12px; }
+      .title-wrap h1 { font-size: 16.5px; }
+      .btn, .pill { padding: 7px 10px; font-size: 12.5px; }
     }
   </style>
 </head>
@@ -351,37 +382,15 @@
 
     <nav id="pickerBar" class="picker-bar hidden" aria-label="Rätselauswahl"></nav>
 
-    <section id="rulesPanel" class="panel hidden">
+    <section id="rulesPanel" class="panel standalone hidden">
       <div class="panel-head">
         <span>Spielregeln</span>
-        <button id="btnCloseRules" type="button" class="btn" style="padding:2px 8px;">✕</button>
+        <button id="btnCloseRules" type="button" class="btn" style="padding:2px 9px;min-height:30px;">✕</button>
       </div>
       <ul id="rulesList"></ul>
       <p style="margin:8px 0 0;font-size:12px;color:var(--muted);">
         <strong>Bedienung:</strong> Unten ein Schiff (oder Wasser) wählen und im Gitter antippen oder drüberziehen. Nochmal antippen löscht. Tastatur: <strong>1–9 / 0</strong> = Schiff, <strong>X</strong> = Wasser, Rechtsklick = Wasser.
       </p>
-    </section>
-
-    <section id="winBanner" class="panel win-panel hidden">
-      <div class="win-row">
-        <div>
-          <p class="win-title">Gelöst! Alle Schiffe liegen exakt richtig.</p>
-          <p id="winStats" class="win-sub"></p>
-        </div>
-        <button id="btnShareX" type="button" class="btn primary">Ergebnis für X kopieren</button>
-      </div>
-      <div id="copyFeedback" class="copy-msg hidden"></div>
-    </section>
-
-    <section id="hintPanel" class="panel hidden">
-      <div class="panel-head">
-        <span id="hintTitle"></span>
-        <button id="btnCloseHint" type="button" class="btn" style="padding:2px 8px;">✕</button>
-      </div>
-      <ul id="hintBullets"></ul>
-      <div id="hintActionRow" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="btnApplyHint" type="button" class="btn primary">Diesen Schritt eintragen</button>
-      </div>
     </section>
 
     <main class="card board-stage">
@@ -404,6 +413,29 @@
         <button id="btnReveal" type="button" class="btn">Lösung</button>
         <button id="btnReset" type="button" class="btn">Neu</button>
       </div>
+
+      <!-- Feedback / Hint / Victory directly below controls so always visible on iPhone -->
+      <section id="winBanner" class="panel win-panel hidden">
+        <div class="win-row">
+          <div>
+            <p class="win-title">Gelöst! Alle Schiffe liegen exakt richtig.</p>
+            <p id="winStats" class="win-sub"></p>
+          </div>
+          <button id="btnShareX" type="button" class="btn primary">Ergebnis für X kopieren</button>
+        </div>
+        <div id="copyFeedback" class="copy-msg hidden"></div>
+      </section>
+
+      <section id="hintPanel" class="panel hidden">
+        <div class="panel-head">
+          <span id="hintTitle"></span>
+          <button id="btnCloseHint" type="button" class="btn" style="padding:2px 9px;min-height:30px;">✕</button>
+        </div>
+        <ul id="hintBullets"></ul>
+        <div id="hintActionRow" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnApplyHint" type="button" class="btn primary">Diesen Schritt eintragen</button>
+        </div>
+      </section>
     </main>
 
     <footer id="footerNote" class="footer">Nummernschiffe · Rein deduktiv &amp; eindeutig · #Jochen V.</footer>
@@ -568,7 +600,7 @@ function fitsShape(code, len, pts) {
 let PUZZLE = FALLBACK_PUZZLE;
 let CATALOG = null;
 let grid = [];
-let history = [];
+let history = []; // entries: { grid, solved, revealed }
 let activeTool = 1;
 let wrongCells = new Set();
 let activeHint = null;
@@ -578,7 +610,17 @@ let solved = false;
 let startTime = Date.now();
 let elapsedSec = 0;
 let isDragging = false;
+let dragPointerId = null;
 let dragPaintVal = null;
+let revealArmedTimer = null;
+let lastWindowWidth = window.innerWidth;
+
+// Persistent DOM references (built once per puzzle so iOS taps are never lost!)
+let colClueEls = [];
+let rowClueEls = [];
+let cellEls = [];
+let shipBtnEls = [];
+let shipStatEls = [];
 
 function storeKey(id) { return `rwk_play_v1_${id}`; }
 
@@ -607,9 +649,115 @@ function formatTime(sec) {
 }
 
 function computeCellPx(n) {
-  const avail = Math.min(window.innerWidth - 52, 500);
+  const avail = Math.min(window.innerWidth - 48, 500);
   const maxPx = n <= 5 ? 60 : n <= 7 ? 52 : 42;
   return Math.max(30, Math.min(maxPx, Math.floor((avail - 42) / n)));
+}
+
+function applyBoardSizing() {
+  const n = PUZZLE.size;
+  const cellPx = computeCellPx(n);
+  document.documentElement.style.setProperty("--cell-px", `${cellPx}px`);
+  const board = document.getElementById("board");
+  const cluePx = Math.max(34, Math.round(cellPx * 0.74));
+  board.style.gridTemplateColumns = `${cluePx}px repeat(${n}, ${cellPx}px)`;
+  board.style.gridTemplateRows = `${cluePx}px repeat(${n}, ${cellPx}px)`;
+}
+
+function disarmReveal() {
+  if (revealArmedTimer) {
+    clearTimeout(revealArmedTimer);
+    revealArmedTimer = null;
+  }
+  const btn = document.getElementById("btnReveal");
+  btn.classList.remove("confirm-armed");
+  btn.textContent = "Lösung";
+}
+
+function miniPolyominoSvg(code, len, pal) {
+  const cells = shapeCells(code, len);
+  const h = Math.max(...cells.map((p) => p[0])) + 1;
+  const w = Math.max(...cells.map((p) => p[1])) + 1;
+  const cs = w >= 5 ? 10 : 12.5;
+  const pad = 1.5;
+  const svgW = w * cs + pad * 2;
+  const svgH = h * cs + pad * 2;
+  const rects = cells.map(([r, c]) =>
+    `<rect x="${pad + c * cs}" y="${pad + r * cs}" width="${cs}" height="${cs}" rx="2.5" fill="${pal.fill}" stroke="#16262e" stroke-width="1.4"/>`
+  ).join("");
+  return `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="flex-shrink:0;">${rects}</svg>`;
+}
+
+function buildBoardDom() {
+  const n = PUZZLE.size;
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  colClueEls = [];
+  rowClueEls = [];
+  cellEls = Array.from({ length: n }, () => Array(n));
+
+  const frag = document.createDocumentFragment();
+  frag.appendChild(document.createElement("div"));
+
+  for (let c = 0; c < n; c++) {
+    const el = document.createElement("div");
+    el.className = "clue-cell";
+    el.textContent = PUZZLE.col_sums[c] !== null ? String(PUZZLE.col_sums[c]) : "";
+    colClueEls.push(el);
+    frag.appendChild(el);
+  }
+
+  for (let r = 0; r < n; r++) {
+    const rel = document.createElement("div");
+    rel.className = "clue-cell";
+    rel.textContent = PUZZLE.row_sums[r] !== null ? String(PUZZLE.row_sums[r]) : "";
+    rowClueEls.push(rel);
+    frag.appendChild(rel);
+
+    for (let c = 0; c < n; c++) {
+      const cel = document.createElement("div");
+      cel.className = "grid-cell" +
+        (r === 0 ? " edge-t" : "") +
+        (r === n - 1 ? " edge-b" : "") +
+        (c === 0 ? " edge-l" : "") +
+        (c === n - 1 ? " edge-r" : "");
+      cel.dataset.r = String(r);
+      cel.dataset.c = String(c);
+      cel.setAttribute("role", "gridcell");
+      cellEls[r][c] = cel;
+      frag.appendChild(cel);
+    }
+  }
+  board.appendChild(frag);
+  applyBoardSizing();
+
+  // Build fleet buttons once per puzzle
+  const fleetBar = document.getElementById("fleetBar");
+  fleetBar.innerHTML = "";
+  shipBtnEls = [];
+  shipStatEls = [];
+  PUZZLE.ship_lengths.forEach((len, i) => {
+    const k = i + 1;
+    const code = Array.isArray(PUZZLE.ship_shapes) ? PUZZLE.ship_shapes[i] : `I${len}`;
+    const pal = PALETTE[i % PALETTE.length];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ship-btn";
+    btn.dataset.tool = String(k);
+    btn.innerHTML = `
+      <span class="ship-num" style="background:${pal.fill};color:${pal.ink};">${k}</span>
+      ${miniPolyominoSvg(code, len, pal)}
+      <span class="ship-stat">0/${len}</span>
+    `;
+    btn.addEventListener("click", () => {
+      activeTool = k;
+      disarmReveal();
+      updateView();
+    });
+    shipBtnEls.push(btn);
+    shipStatEls.push(btn.querySelector(".ship-stat"));
+    fleetBar.appendChild(btn);
+  });
 }
 
 function loadPuzzle(doc) {
@@ -626,6 +774,7 @@ function loadPuzzle(doc) {
   activeTool = 1;
   wrongCells.clear();
   activeHint = null;
+  disarmReveal();
 
   const isShaped = Array.isArray(PUZZLE.ship_shapes) && PUZZLE.ship_shapes.length > 0;
   document.title = `${PUZZLE.title || "Nummernschiffe"} — Interaktiv spielen`;
@@ -660,7 +809,8 @@ function loadPuzzle(doc) {
   }
   document.getElementById("timer").textContent = formatTime(elapsedSec);
   renderPicker();
-  render();
+  buildBoardDom();
+  updateView();
 }
 
 function renderPicker() {
@@ -723,7 +873,11 @@ function lineSum(axis, idx) {
 }
 
 function pushUndo() {
-  history.push(grid.map((r) => r.slice()));
+  history.push({
+    grid: grid.map((r) => r.slice()),
+    solved,
+    revealed,
+  });
   if (history.length > 100) history.shift();
 }
 
@@ -738,7 +892,6 @@ function checkSolved() {
       }
     }
   } else {
-    // Fallback rule-based check if a JSON without solution is loaded
     for (let i = 0; i < PUZZLE.ship_lengths.length; i++) {
       if (shipStatus(i).state !== "done") return;
     }
@@ -750,146 +903,128 @@ function checkSolved() {
   solved = true;
   activeHint = null;
   wrongCells.clear();
+  disarmReveal();
   document.getElementById("hintPanel").classList.add("hidden");
   if (!revealed) {
     document.getElementById("winStats").textContent =
       `Zeit: ${formatTime(elapsedSec)} · Tipps genutzt: ${hintsUsed}`;
-    document.getElementById("winBanner").classList.remove("hidden");
+    const wb = document.getElementById("winBanner");
+    wb.classList.remove("hidden");
+    wb.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   saveProgress();
 }
 
-function miniPolyominoSvg(code, len, pal) {
-  const cells = shapeCells(code, len);
-  const h = Math.max(...cells.map((p) => p[0])) + 1;
-  const w = Math.max(...cells.map((p) => p[1])) + 1;
-  const cs = w >= 5 ? 10 : 12.5;
-  const pad = 1.5;
-  const svgW = w * cs + pad * 2;
-  const svgH = h * cs + pad * 2;
-  const rects = cells.map(([r, c]) =>
-    `<rect x="${pad + c * cs}" y="${pad + r * cs}" width="${cs}" height="${cs}" rx="2.5" fill="${pal.fill}" stroke="#16262e" stroke-width="1.4"/>`
-  ).join("");
-  return `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="flex-shrink:0;">${rects}</svg>`;
-}
-
-function render() {
+function updateView() {
   const n = PUZZLE.size;
-  const cellPx = computeCellPx(n);
-  document.documentElement.style.setProperty("--cell-px", `${cellPx}px`);
-  const board = document.getElementById("board");
-  const cluePx = Math.max(34, Math.round(cellPx * 0.74));
-  board.style.gridTemplateColumns = `${cluePx}px repeat(${n}, ${cellPx}px)`;
-  board.style.gridTemplateRows = `${cluePx}px repeat(${n}, ${cellPx}px)`;
-
   const focusAxis = activeHint && activeHint.focus_line ? activeHint.focus_line.axis : null;
   const focusIdx = activeHint && activeHint.focus_line ? activeHint.focus_line.index : -1;
   const hintTargets = new Set(
     activeHint && Array.isArray(activeHint.actions) ? activeHint.actions.map((a) => `${a.r},${a.c}`) : []
   );
 
-  let html = `<div></div>`;
+  // Update column clues
   for (let c = 0; c < n; c++) {
+    const el = colClueEls[c];
     const target = PUZZLE.col_sums[c];
     const cur = lineSum("col", c);
-    let cls = "clue-cell";
-    if (focusAxis === "col" && focusIdx === c) cls += " focus-line";
-    if (target !== null) {
-      if (cur === target) cls += " sum-ok";
-      else if (cur > target) cls += " sum-over";
-    }
-    html += `<div class="${cls}">${target !== null ? target : ""}</div>`;
+    el.classList.toggle("focus-line", focusAxis === "col" && focusIdx === c);
+    el.classList.toggle("sum-ok", target !== null && cur === target);
+    el.classList.toggle("sum-over", target !== null && cur > target);
   }
 
+  // Update row clues & grid cells in-place (zero DOM teardown!)
   for (let r = 0; r < n; r++) {
+    const rel = rowClueEls[r];
     const rTarget = PUZZLE.row_sums[r];
     const rCur = lineSum("row", r);
-    let rCls = "clue-cell";
-    if (focusAxis === "row" && focusIdx === r) rCls += " focus-line";
-    if (rTarget !== null) {
-      if (rCur === rTarget) rCls += " sum-ok";
-      else if (rCur > rTarget) rCls += " sum-over";
-    }
-    html += `<div class="${rCls}">${rTarget !== null ? rTarget : ""}</div>`;
+    rel.classList.toggle("focus-line", focusAxis === "row" && focusIdx === r);
+    rel.classList.toggle("sum-ok", rTarget !== null && rCur === rTarget);
+    rel.classList.toggle("sum-over", rTarget !== null && rCur > rTarget);
 
     for (let c = 0; c < n; c++) {
+      const cel = cellEls[r][c];
       const v = grid[r][c];
-      let cls = "grid-cell";
-      if (r === 0) cls += " edge-t";
-      if (r === n - 1) cls += " edge-b";
-      if (c === 0) cls += " edge-l";
-      if (c === n - 1) cls += " edge-r";
-      if (((focusAxis === "row" && focusIdx === r) || (focusAxis === "col" && focusIdx === c)) && v === null) {
-        cls += " focus-line";
-      }
-      if (hintTargets.has(`${r},${c}`)) cls += " hint-target";
-      if (wrongCells.has(`${r},${c}`)) cls += " wrong-cell";
+      const inFocus = ((focusAxis === "row" && focusIdx === r) || (focusAxis === "col" && focusIdx === c)) && v === null;
+      cel.classList.toggle("focus-line", inFocus);
+      cel.classList.toggle("hint-target", hintTargets.has(`${r},${c}`));
+      cel.classList.toggle("wrong-cell", wrongCells.has(`${r},${c}`));
 
-      let inner = "";
       if (v > 0) {
         const pal = PALETTE[(v - 1) % PALETTE.length];
         const jT = r > 0 && grid[r - 1][c] === v ? " join-t" : "";
         const jB = r < n - 1 && grid[r + 1][c] === v ? " join-b" : "";
         const jL = c > 0 && grid[r][c - 1] === v ? " join-l" : "";
         const jR = c < n - 1 && grid[r][c + 1] === v ? " join-r" : "";
-        inner = `<div class="ship-fill${jT}${jB}${jL}${jR}" style="background:${pal.fill};color:${pal.ink};">${v}</div>`;
+        const sig = `s:${v}:${jT}${jB}${jL}${jR}`;
+        if (cel.dataset.sig !== sig) {
+          cel.dataset.sig = sig;
+          cel.innerHTML = `<div class="ship-fill${jT}${jB}${jL}${jR}" style="background:${pal.fill};color:${pal.ink};">${v}</div>`;
+        }
       } else if (v === 0) {
-        inner = `<span class="water-mark">×</span>`;
+        if (cel.dataset.sig !== "w") {
+          cel.dataset.sig = "w";
+          cel.innerHTML = `<span class="water-mark">×</span>`;
+        }
+      } else if (cel.dataset.sig !== "") {
+        cel.dataset.sig = "";
+        cel.innerHTML = "";
       }
-      html += `<div class="${cls}" data-r="${r}" data-c="${c}" role="gridcell">${inner}</div>`;
     }
   }
-  board.innerHTML = html;
 
-  const fleetBar = document.getElementById("fleetBar");
-  fleetBar.innerHTML = PUZZLE.ship_lengths.map((len, i) => {
+  // Update fleet buttons in-place
+  PUZZLE.ship_lengths.forEach((len, i) => {
     const k = i + 1;
-    const code = Array.isArray(PUZZLE.ship_shapes) ? PUZZLE.ship_shapes[i] : `I${len}`;
-    const pal = PALETTE[i % PALETTE.length];
     const st = shipStatus(i);
-    const act = activeTool === k ? " active" : "";
-    const txt = st.state === "done" ? "✓" : st.state === "warn" ? "!" : `${st.count}/${st.len}`;
-    return `
-      <button type="button" data-tool="${k}" class="ship-btn${act}">
-        <span class="ship-num" style="background:${pal.fill};color:${pal.ink};">${k}</span>
-        ${miniPolyominoSvg(code, len, pal)}
-        <span class="ship-stat ${st.state}">${txt}</span>
-      </button>
-    `;
-  }).join("");
-
-  fleetBar.querySelectorAll("button[data-tool]").forEach((btn) => {
-    btn.addEventListener("click", () => { activeTool = Number(btn.dataset.tool); render(); });
+    shipBtnEls[i].classList.toggle("active", activeTool === k);
+    const statEl = shipStatEls[i];
+    statEl.textContent = st.state === "done" ? "✓" : st.state === "warn" ? "!" : `${st.count}/${st.len}`;
+    statEl.className = `ship-stat ${st.state}`;
   });
 
   document.getElementById("btnWater").classList.toggle("active", activeTool === 0);
   document.getElementById("btnErase").classList.toggle("active", activeTool === -1);
+  document.getElementById("btnUndo").disabled = history.length === 0;
+  document.getElementById("btnCheck").disabled = solved;
+  document.getElementById("btnHint").disabled = solved;
   document.getElementById("activeToolLabel").textContent =
     activeTool > 0 ? `Schiff ${activeTool} aktiv`
     : activeTool === 0 ? "Wasser (×) aktiv"
     : "Radiergummi aktiv";
 }
 
-// Pointer tap + drag painting
+function showInfoPanel(title, bullets, showApply) {
+  const panel = document.getElementById("hintPanel");
+  document.getElementById("hintTitle").textContent = title;
+  document.getElementById("hintBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
+  document.getElementById("hintActionRow").classList.toggle("hidden", !showApply);
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Pointer tap + drag painting (iOS Safari & WKWebView rock-solid)
 const boardEl = document.getElementById("board");
 boardEl.addEventListener("pointerdown", (e) => {
   const cell = e.target.closest(".grid-cell[data-r]");
   if (!cell || solved || e.button === 2) return;
   e.preventDefault();
+  disarmReveal();
   const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
   const targetVal = activeTool === -1 ? null : activeTool;
   dragPaintVal = grid[r][c] === targetVal ? null : targetVal;
   isDragging = true;
+  dragPointerId = e.pointerId;
   pushUndo();
   grid[r][c] = dragPaintVal;
   wrongCells.delete(`${r},${c}`);
   checkSolved();
   saveProgress();
-  render();
+  updateView();
 });
 
 boardEl.addEventListener("pointermove", (e) => {
-  if (!isDragging || solved) return;
+  if (!isDragging || solved || (dragPointerId !== null && e.pointerId !== dragPointerId)) return;
   const el = document.elementFromPoint(e.clientX, e.clientY);
   const cell = el && el.closest && el.closest(".grid-cell[data-r]");
   if (!cell) return;
@@ -899,28 +1034,34 @@ boardEl.addEventListener("pointermove", (e) => {
     wrongCells.delete(`${r},${c}`);
     checkSolved();
     saveProgress();
-    render();
+    updateView();
   }
 });
-window.addEventListener("pointerup", () => { isDragging = false; });
-window.addEventListener("pointercancel", () => { isDragging = false; });
+
+function stopDrag() {
+  isDragging = false;
+  dragPointerId = null;
+}
+window.addEventListener("pointerup", stopDrag);
+window.addEventListener("pointercancel", stopDrag);
 
 boardEl.addEventListener("contextmenu", (e) => {
   const cell = e.target.closest(".grid-cell[data-r]");
   if (!cell || solved) return;
   e.preventDefault();
+  disarmReveal();
   const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
   pushUndo();
   grid[r][c] = grid[r][c] === 0 ? null : 0;
   wrongCells.delete(`${r},${c}`);
   checkSolved();
   saveProgress();
-  render();
+  updateView();
 });
 
 // Controls
-document.getElementById("btnWater").addEventListener("click", () => { activeTool = 0; render(); });
-document.getElementById("btnErase").addEventListener("click", () => { activeTool = -1; render(); });
+document.getElementById("btnWater").addEventListener("click", () => { activeTool = 0; disarmReveal(); updateView(); });
+document.getElementById("btnErase").addEventListener("click", () => { activeTool = -1; disarmReveal(); updateView(); });
 document.getElementById("btnRules").addEventListener("click", () => {
   document.getElementById("rulesPanel").classList.toggle("hidden");
 });
@@ -932,14 +1073,24 @@ document.getElementById("btnTheme").addEventListener("click", () => {
   document.getElementById("btnTheme").textContent = dark ? "☀" : "☾";
   try { localStorage.setItem("rwk_play_theme", dark ? "dark" : "light"); } catch (_) {}
 });
+
 document.getElementById("btnUndo").addEventListener("click", () => {
-  if (!history.length || solved) return;
-  grid = history.pop();
+  if (!history.length) return;
+  disarmReveal();
+  const prev = history.pop();
+  grid = prev.grid;
+  solved = prev.solved;
+  revealed = prev.revealed;
   wrongCells.clear();
+  if (!solved) {
+    document.getElementById("winBanner").classList.add("hidden");
+  }
   saveProgress();
-  render();
+  updateView();
 });
+
 document.getElementById("btnReset").addEventListener("click", () => {
+  disarmReveal();
   const n = PUZZLE.size;
   grid = Array.from({ length: n }, () => Array(n).fill(null));
   history = [];
@@ -954,7 +1105,7 @@ document.getElementById("btnReset").addEventListener("click", () => {
   document.getElementById("hintPanel").classList.add("hidden");
   document.getElementById("copyFeedback").classList.add("hidden");
   saveProgress();
-  render();
+  updateView();
 });
 
 function findWrongCells() {
@@ -971,40 +1122,44 @@ function findWrongCells() {
 
 document.getElementById("btnCheck").addEventListener("click", () => {
   if (solved) return;
+  disarmReveal();
   const wrong = findWrongCells();
   wrongCells = new Set(wrong);
   activeHint = null;
-  const panel = document.getElementById("hintPanel");
-  document.getElementById("hintActionRow").classList.add("hidden");
   if (wrong.length > 0) {
-    document.getElementById("hintTitle").textContent = `${wrong.length} ${wrong.length === 1 ? "Feld stimmt" : "Felder stimmen"} noch nicht`;
-    document.getElementById("hintBullets").innerHTML = `<li>Die rot umrandeten Felder weichen von der eindeutigen Lösung ab.</li>`;
+    showInfoPanel(
+      `${wrong.length} ${wrong.length === 1 ? "Feld stimmt" : "Felder stimmen"} noch nicht`,
+      ["Die rot umrandeten Felder weichen von der eindeutigen Lösung ab."],
+      false
+    );
   } else {
-    document.getElementById("hintTitle").textContent = "Bisher alles fehlerfrei!";
-    document.getElementById("hintBullets").innerHTML = `<li>Alle bisherigen Einträge passen perfekt. Weiter so!</li>`;
+    showInfoPanel(
+      "Bisher alles fehlerfrei!",
+      ["Alle bisherigen Einträge passen perfekt zur Lösung. Weiter so!"],
+      false
+    );
   }
-  panel.classList.remove("hidden");
-  render();
+  updateView();
 });
 
 document.getElementById("btnHint").addEventListener("click", () => {
   if (solved) return;
+  disarmReveal();
   const wrong = findWrongCells();
-  const panel = document.getElementById("hintPanel");
   if (wrong.length > 0) {
     wrongCells = new Set(wrong);
     activeHint = null;
-    document.getElementById("hintTitle").textContent = "Zuerst Fehleinträge korrigieren";
-    document.getElementById("hintBullets").innerHTML = `<li>${wrong.length} eingetragene ${wrong.length === 1 ? "Stelle passt" : "Stellen passen"} nicht zur Lösung (rot markiert).</li>`;
-    document.getElementById("hintActionRow").classList.add("hidden");
-    panel.classList.remove("hidden");
-    render();
+    showInfoPanel(
+      "Zuerst Fehleinträge korrigieren",
+      [`${wrong.length} eingetragene ${wrong.length === 1 ? "Stelle passt" : "Stellen passen"} nicht zur Lösung (rot markiert).`],
+      false
+    );
+    updateView();
     return;
   }
   const hints = Array.isArray(PUZZLE.hints) ? PUZZLE.hints : [];
   let next = hints.find((h) => Array.isArray(h.actions) && h.actions.some((a) => grid[a.r][a.c] !== a.value));
   if (!next && Array.isArray(PUZZLE.solution)) {
-    // Generic fallback: reveal next unplaced ship
     for (let k = 1; k <= PUZZLE.ship_lengths.length; k++) {
       const acts = [];
       for (let r = 0; r < PUZZLE.size; r++) {
@@ -1026,13 +1181,10 @@ document.getElementById("btnHint").addEventListener("click", () => {
   if (!next) return;
   hintsUsed += 1;
   activeHint = next;
-  document.getElementById("hintTitle").textContent = next.headline || "Nächster Schritt";
   const bullets = Array.isArray(next.bullets) && next.bullets.length ? next.bullets : [next.explanation || ""];
-  document.getElementById("hintBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
-  document.getElementById("hintActionRow").classList.remove("hidden");
-  panel.classList.remove("hidden");
+  showInfoPanel(next.headline || "Nächster Schritt", bullets, true);
   saveProgress();
-  render();
+  updateView();
 });
 
 document.getElementById("btnApplyHint").addEventListener("click", () => {
@@ -1043,18 +1195,26 @@ document.getElementById("btnApplyHint").addEventListener("click", () => {
   document.getElementById("hintPanel").classList.add("hidden");
   checkSolved();
   saveProgress();
-  render();
+  updateView();
 });
 
 document.getElementById("btnCloseHint").addEventListener("click", () => {
   activeHint = null;
   document.getElementById("hintPanel").classList.add("hidden");
-  render();
+  updateView();
 });
 
+// 2-tap confirmation directly on the button (never uses window.confirm, which iOS WKWebView blocks!)
 document.getElementById("btnReveal").addEventListener("click", () => {
   if (!Array.isArray(PUZZLE.solution)) return;
-  if (!solved && !window.confirm("Lösung wirklich anzeigen?")) return;
+  const btn = document.getElementById("btnReveal");
+  if (!solved && !btn.classList.contains("confirm-armed")) {
+    btn.classList.add("confirm-armed");
+    btn.textContent = "Sicher? Nochmal";
+    revealArmedTimer = setTimeout(disarmReveal, 4500);
+    return;
+  }
+  disarmReveal();
   pushUndo();
   revealed = true;
   grid = PUZZLE.solution.map((row) => row.map((v) => v));
@@ -1062,9 +1222,24 @@ document.getElementById("btnReveal").addEventListener("click", () => {
   activeHint = null;
   wrongCells.clear();
   document.getElementById("hintPanel").classList.add("hidden");
+  document.getElementById("winBanner").classList.add("hidden");
   saveProgress();
-  render();
+  updateView();
 });
+
+function copyTextFallback(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (_) {}
+  document.body.removeChild(ta);
+  return ok;
+}
 
 document.getElementById("btnShareX").addEventListener("click", async () => {
   const emojis = PUZZLE.ship_lengths.map((_, i) => PALETTE[i % PALETTE.length].emoji).join("");
@@ -1075,12 +1250,17 @@ document.getElementById("btnShareX").addEventListener("click", async () => {
     window.location.href.startsWith("http") ? window.location.href : "",
   ].filter(Boolean).join("\n");
   const fb = document.getElementById("copyFeedback");
+  let copied = false;
   try {
-    await navigator.clipboard.writeText(txt);
-    fb.textContent = "In die Zwischenablage kopiert! Einfach auf X einfügen:\n" + txt;
-  } catch (_) {
-    fb.textContent = txt;
-  }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+      copied = true;
+    }
+  } catch (_) {}
+  if (!copied) copied = copyTextFallback(txt);
+  fb.textContent = copied
+    ? "Kopiert! Einfach als Antwort auf X einfügen:\n" + txt
+    : "Zum Kopieren markieren:\n" + txt;
   fb.classList.remove("hidden");
 });
 
@@ -1088,20 +1268,26 @@ window.addEventListener("keydown", (e) => {
   const maxS = PUZZLE.ship_lengths.length;
   if (e.key >= "1" && e.key <= "9") {
     const d = Number(e.key);
-    if (d <= maxS) { activeTool = d; render(); }
+    if (d <= maxS) { activeTool = d; updateView(); }
   } else if (e.key === "0" && maxS >= 10) {
-    activeTool = 10; render();
+    activeTool = 10; updateView();
   } else if (e.key.toLowerCase() === "x" || e.key === " ") {
-    e.preventDefault(); activeTool = 0; render();
+    e.preventDefault(); activeTool = 0; updateView();
   } else if (e.key === "Backspace" || e.key === "Delete") {
-    activeTool = -1; render();
+    activeTool = -1; updateView();
   } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
     e.preventDefault();
-    if (history.length && !solved) { grid = history.pop(); saveProgress(); render(); }
+    document.getElementById("btnUndo").click();
   }
 });
 
-window.addEventListener("resize", render);
+// Only recompute sizing when viewport width actually changes (ignores iOS address-bar scroll resize)
+window.addEventListener("resize", () => {
+  if (window.innerWidth !== lastWindowWidth) {
+    lastWindowWidth = window.innerWidth;
+    applyBoardSizing();
+  }
+});
 
 setInterval(() => {
   if (!solved) {
