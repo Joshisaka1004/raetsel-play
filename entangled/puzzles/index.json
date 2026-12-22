@@ -1,10 +1,10 @@
 {
-  "default": "entangled_003",
+  "default": "entangled_001",
   "puzzles": [
     {
-      "id": "entangled_003",
-      "title": "Entangled Japanese Sums #003",
-      "file": "puzzles/entangled_003.json"
+      "id": "entangled_001",
+      "title": "Entangled Japanese Sums #001",
+      "file": "puzzles/entangled_001.json"
     }
   ]
 }
