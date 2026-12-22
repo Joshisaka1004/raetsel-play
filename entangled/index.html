@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entangled Japanese Sums — Play Interactive</title>
+  <meta name="description" content="Japanese Sums with hidden regions and two entangled ciphers. Play in your browser, with step-by-step hints. By #Jochen V." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Entangled Japanese Sums" />
+  <meta property="og:description" content="Hidden regions, block sums and two entangled ciphers. Pure logic, playable on phone &amp; desktop. By #Jochen V." />
+  <style>
+    :root {
+      --bg: #f4f6f8; --card: #ffffff; --ink: #16262e; --muted: #5c6f7b; --border: #d7e0e6;
+      --primary: #0f766e; --primary-ink: #ffffff;
+      --ok: #15803d; --ok-bg: #ecfdf5; --err: #dc2626;
+      --warn: #b45309; --warn-bg: #fffbeb; --focus: #e0f2fe;
+      --wild: #1f648c; --free: #9a3412;
+      --cell-px: 48px;
+    }
+    html.dark {
+      --bg: #0f172a; --card: #1e293b; --ink: #f1f5f9; --muted: #94a3b8; --border: #334155;
+      --primary: #14b8a6; --primary-ink: #042f2e;
+      --ok: #4ade80; --ok-bg: #052e16; --err: #f87171;
+      --warn: #fbbf24; --warn-bg: #451a03; --focus: #0c4a6e;
+      --wild: #7dd3fc; --free: #fdba74;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 14px 12px 34px; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased; touch-action: manipulation;
+    }
+    .app { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    h1 { margin: 0; font-size: 18.5px; line-height: 1.25; letter-spacing: -0.01em; }
+    .subtitle { margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill, .btn {
+      font-family: inherit; font-size: 13px; font-weight: 600; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--card); color: var(--ink);
+      padding: 8px 12px; min-height: 38px;
+    }
+    .btn { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    .btn:disabled { opacity: 0.42; cursor: default; }
+    .btn.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+    .btn.confirm-armed { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .btn.active { box-shadow: 0 0 0 2.5px var(--primary); border-color: var(--primary); }
+    .btn.small { padding: 2px 9px; min-height: 30px; }
+    .btn:focus-visible, .cip:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .timer { font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; padding: 6px 10px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 15px 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      display: flex; flex-direction: column; align-items: center; gap: 13px;
+    }
+    .hidden { display: none !important; }
+    .picker-bar { display: flex; gap: 6px; overflow-x: auto; padding: 3px; }
+    .picker-bar .btn { white-space: nowrap; }
+    .panel {
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 13px;
+      padding: 11px 13px; font-size: 13px; line-height: 1.48; width: 100%;
+    }
+    .panel.standalone { background: var(--card); }
+    .panel ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+    .panel li { margin: 4px 0; }
+    .panel li b, .panel p b { color: var(--ink); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .win-panel { background: var(--ok-bg); border: 2px solid var(--ok); }
+    .win-title { font-size: 15px; font-weight: 800; color: var(--ok); margin: 0; }
+    .win-sub { font-size: 12.5px; color: var(--muted); margin: 3px 0 0; }
+    .win-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .copy-msg { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--ok); white-space: pre-line; word-break: break-word; }
+
+    /* Board */
+    .board-scroll { max-width: 100%; overflow-x: auto; padding: 2px; }
+    #board { display: grid; user-select: none; -webkit-user-select: none; }
+    .clues { display: flex; gap: 2px; border-radius: 7px; }
+    .clues.col { flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 3px; }
+    .clues.row { justify-content: flex-end; align-items: center; padding-right: 5px; }
+    .clues.focus-line { background: var(--focus); }
+    .tok { display: flex; flex-direction: column; align-items: center; font-weight: 750; font-size: var(--clue-fs, 14px); line-height: 1.15; min-width: var(--tok-w, 26px); white-space: nowrap; }
+    .tok sub { font-size: 0.68em; line-height: 0; }
+    .tok .dec { font-size: 10px; height: 11px; line-height: 11px; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .wild { color: var(--wild); }
+    .free { color: var(--free); text-decoration: underline; text-underline-offset: 2px; }
+    .clues.line-ok .main, .clues.line-ok .main span { color: var(--ok); }
+    .clues.line-bad .main, .clues.line-bad .main span { color: var(--err); }
+
+    .cell {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      background: #ffffff; color: #16262e; border: 1px solid #94a3b8; cursor: pointer; touch-action: none;
+      font-weight: 750; font-size: calc(var(--cell-px) * 0.5); font-variant-numeric: tabular-nums;
+    }
+    .cell.focus-line { background: #e0f2fe; }
+    .cell.shaded { background: #26343e; }
+    .cell.shaded::after { content: ""; width: 20%; height: 20%; border-radius: 50%; background: #566b7a; }
+    .cell.mark::after { content: ""; width: 34%; height: 34%; border-radius: 50%; border: 2px solid #64748b; }
+    .cell.conflict { color: #dc2626; }
+    .cell.edge-t { border-top: 3px solid #16262e; } .cell.edge-b { border-bottom: 3px solid #16262e; }
+    .cell.edge-l { border-left: 3px solid #16262e; } .cell.edge-r { border-right: 3px solid #16262e; }
+    html.dark .cell.edge-t { border-top-color: #cbd5e1; } html.dark .cell.edge-b { border-bottom-color: #cbd5e1; }
+    html.dark .cell.edge-l { border-left-color: #cbd5e1; } html.dark .cell.edge-r { border-right-color: #cbd5e1; }
+    .cell.hint-target { box-shadow: inset 0 0 0 3px #f59e0b; }
+    .cell.wrong { box-shadow: inset 0 0 0 3px #dc2626; }
+    .notes { position: absolute; inset: 2px; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center;
+      font-size: max(8px, calc(var(--cell-px) * 0.21)); line-height: 1; font-weight: 600; color: #475569; pointer-events: none; }
+
+    /* Tools */
+    .tools { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .tools .btn { min-width: 42px; min-height: 42px; }
+    .tools .digit { font-size: 17px; font-weight: 750; padding: 6px 0; }
+    .swatch { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border-radius: 3px; background: #26343e; border: 1px solid #64748b; }
+    .swatch.ring { background: none; border: 2px solid currentColor; border-radius: 50%; }
+    .section-head { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
+    .section-head strong { color: var(--ink); font-size: 13px; }
+
+    /* Cipher */
+    .cipher { width: 100%; padding-top: 12px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    #tracker { display: grid; gap: 3px; width: 100%; max-width: 480px; }
+    .trk-h { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 750; min-height: 22px; }
+    .trk-h.side { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .cip {
+      font-family: inherit; position: relative; min-width: 0; height: 38px; padding: 0; border-radius: 8px;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--ink);
+      font-size: 17px; font-weight: 750; cursor: pointer; touch-action: manipulation;
+    }
+    .cip.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    .cip.given { background: var(--focus); cursor: default; }
+    .cip.bad { color: var(--err); border-color: var(--err); }
+    .cip.hint-target { box-shadow: 0 0 0 3px #f59e0b; }
+    .cip.wrong { box-shadow: 0 0 0 3px var(--err); }
+    .cip .cn { display: block; font-size: 9px; font-weight: 600; line-height: 1.1; color: var(--muted); word-break: break-all; padding: 0 2px; }
+    .delta { font-size: 12px; font-weight: 700; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .delta.ok { color: var(--ok); } .delta.bad { color: var(--err); }
+    #cipPad { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    #cipPad .btn { min-width: 36px; padding: 6px 0; min-height: 38px; font-size: 15px; }
+    #cipPad .btn.used { opacity: 0.4; }
+    #cipPad .btn.wide { padding: 6px 12px; font-size: 13px; }
+
+    .controls { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    @media (max-width: 440px) {
+      body { padding: 10px 8px 28px; }
+      .card { padding: 12px 8px; border-radius: 14px; }
+      h1 { font-size: 16.5px; }
+      .btn, .pill { padding: 7px 10px; font-size: 12.5px; }
+      .tools { gap: 6px; }
+      .tools .btn { min-width: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1 id="puzTitle">Entangled Japanese Sums</h1>
+        <div id="puzSub" class="subtitle"></div>
+      </div>
+      <div class="top-actions">
+        <span id="timer" class="pill timer">00:00</span>
+        <button id="btnRules" type="button" class="btn">Rules</button>
+        <button id="btnTheme" type="button" class="btn" aria-label="Light or dark mode">☾</button>
+      </div>
+    </header>
+
+    <nav id="pickerBar" class="picker-bar hidden" aria-label="Puzzle selector"></nav>
+
+    <section id="rulesPanel" class="panel standalone hidden">
+      <div class="panel-head">
+        <span>How to play</span>
+        <button id="btnCloseRules" type="button" class="btn small" aria-label="Close rules">✕</button>
+      </div>
+      <ul id="rulesList"></ul>
+      <p style="margin:8px 0 0;font-size:12px;color:var(--muted);">
+        <b>Controls:</b> Pick a tool, then tap the grid. Tap again to clear. Shade, Digit cell and Erase can also be dragged.
+        Touching digit cells are tinted as one region automatically. In the cipher table, tap a field, then a digit.
+        Keyboard: digits, <b>X</b> shade, <b>O</b> digit cell, <b>N</b> notes, <b>Del</b> erase; right-click shades.
+      </p>
+    </section>
+
+    <main class="card">
+      <div class="board-scroll"><div id="board" role="grid" aria-label="Puzzle grid"></div></div>
+
+      <div id="tools" class="tools" role="toolbar" aria-label="Tools"></div>
+
+      <section class="cipher" aria-label="Cipher table">
+        <div class="section-head"><strong>Ciphers</strong><span id="diffRule"></span></div>
+        <div id="tracker"></div>
+        <div id="cipPad" class="hidden"></div>
+      </section>
+
+      <div class="controls">
+        <button id="btnUndo" type="button" class="btn">↶ Undo</button>
+        <button id="btnCheck" type="button" class="btn">Check</button>
+        <button id="btnHint" type="button" class="btn primary">💡 Hint</button>
+        <button id="btnReveal" type="button" class="btn">Solution</button>
+        <button id="btnReset" type="button" class="btn">Reset</button>
+      </div>
+
+      <section id="winBanner" class="panel win-panel hidden" aria-live="polite">
+        <div class="win-row">
+          <div>
+            <p class="win-title">Solved! Every region and every digit is right.</p>
+            <p id="winStats" class="win-sub"></p>
+          </div>
+          <button id="btnShareX" type="button" class="btn primary">Copy result for X</button>
+        </div>
+        <div id="copyFeedback" class="copy-msg hidden"></div>
+      </section>
+
+      <section id="hintPanel" class="panel hidden" aria-live="polite">
+        <div class="panel-head">
+          <span id="hintTitle"></span>
+          <button id="btnCloseHint" type="button" class="btn small" aria-label="Close hint">✕</button>
+        </div>
+        <ul id="hintBullets"></ul>
+        <div id="hintActionRow" style="margin-top:10px;">
+          <button id="btnApplyHint" type="button" class="btn primary">Apply this step</button>
+        </div>
+      </section>
+    </main>
+
+    <footer id="footerNote" class="footer"></footer>
+  </div>
+
+<script id="embeddedPuzzle" type="application/json">null</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const LEVEL_EN = { easy: "Easy", medium: "Medium", hard: "Hard", very_hard: "Very Hard" };
+const TINTS = ["#dbeafe", "#fef3c7", "#dcfce7", "#fce7f3", "#ede9fe", "#cffafe", "#ffedd5", "#ecfccb", "#fee2e2"];
+const LINES = ["#1d4ed8", "#b45309", "#15803d", "#be185d", "#6d28d9", "#0e7490", "#c2410c", "#4d7c0f", "#b91c1c"];
+const MARK = -1; // "digit cell, digit still unknown"
+
+// Cell values: null = empty, 0 = shaded, MARK = digit cell, 1..R = digit
+let P = null, CATALOG = null;
+let st = null;               // { grid, notes, cip, cipNotes }
+let history = [];
+let tool = 1, noteMode = false, cipSel = null;
+let wrong = new Set(), activeHint = null;
+let hintsUsed = 0, solved = false, revealed = false, elapsedSec = 0, startTime = Date.now();
+let drag = null, revealTimer = null, tint = [];
+let cellEls = [], rowEls = [], colEls = [], lastWidth = window.innerWidth;
+
+const clone = (s) => JSON.parse(JSON.stringify(s));
+const key = (r, c) => r + "," + c;
+const fmtTime = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+const given = (s, L) => !!(P.given_cipher && P.given_cipher[s] && P.given_cipher[s][L] !== undefined);
+
+function emptyState() {
+  const mk = (v) => Array.from({ length: P.height }, () => Array(P.width).fill(v));
+  const cip = [{}, {}], cipNotes = [{}, {}];
+  for (const s of [0, 1]) for (const L of P.letters) {
+    cip[s][L] = given(s, L) ? P.given_cipher[s][L] : null;
+    cipNotes[s][L] = [];
+  }
+  return { grid: mk(null), notes: Array.from({ length: P.height }, () => Array.from({ length: P.width }, () => [])), cip, cipNotes };
+}
+
+const storeKey = (id) => "rwk_entangled_v1_" + id;
+function save() {
+  try { localStorage.setItem(storeKey(P.id), JSON.stringify({ st, hintsUsed, elapsedSec, solved, revealed })); } catch (_) {}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(storeKey(P.id)));
+    if (d && d.st && d.st.grid.length === P.height && d.st.grid[0].length === P.width) return d;
+  } catch (_) {}
+  return null;
+}
+
+/* ---------- Clues ---------- */
+function parseTok(t) {
+  const out = [];
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === "?") { out.push({ wild: true }); continue; }
+    const L = t[i];
+    if (/[12]/.test(t[i + 1] || "")) { out.push({ L, set: Number(t[i + 1]) - 1 }); i++; }
+    else out.push({ L, set: null });
+  }
+  return out;
+}
+function tokHtml(t) {
+  return parseTok(t).map((x) => x.wild ? '<span class="wild">?</span>'
+    : x.set === null ? `<span class="free">${x.L}</span>`
+    : `<span>${x.L}<sub>${x.set + 1}</sub></span>`).join("");
+}
+function tokDecoded(t) {
+  const parts = parseTok(t).map((x) => {
+    if (x.wild) return "?";
+    if (x.set !== null) return st.cip[x.set][x.L] ?? "·";
+    const a = st.cip[0][x.L], b = st.cip[1][x.L];
+    return a === null || b === null ? "·" : `${a}/${b}`;
+  });
+  return parts.some((x) => x !== "?" && x !== "·") ? parts.join("") : "";
+}
+// false only when the sum definitely contradicts the clue
+function tokFits(t, sum) {
+  const spec = parseTok(t), s = String(sum);
+  if (s.length !== spec.length) return false;
+  return spec.every((x, i) => {
+    if (x.wild) return true;
+    const d = Number(s[i]);
+    const can = (k) => st.cip[k][x.L] === null || st.cip[k][x.L] === d;
+    return x.set === null ? can(0) || can(1) : can(x.set);
+  });
+}
+function lineState(vals, clue) {
+  if (!clue || vals.some((v) => v === null || v === MARK)) return "";
+  const sums = [];
+  let cur = 0;
+  for (const v of [...vals, 0]) { if (v) cur += v; else if (cur) { sums.push(cur); cur = 0; } }
+  return sums.length === clue.length && clue.every((t, i) => tokFits(t, sums[i])) ? "ok" : "bad";
+}
+
+/* ---------- Building ---------- */
+function applySizing() {
+  const rowMax = Math.max(1, ...P.row_clues.map((x) => (x ? x.length : 0)));
+  const longest = Math.max(1, ...[...P.row_clues, ...P.col_clues].flatMap((x) => x || []).map((t) => parseTok(t).length));
+  const avail = Math.min(document.documentElement.clientWidth - 40, 590);
+  const small = avail < 420;
+  const fs = small ? (P.width >= 8 ? 11.5 : 13) : 15;
+  const tokW = Math.round(fs * (longest > 1 ? 2.35 : 1.5));
+  const clueW = rowMax * (tokW + 2) + 6;
+  const cell = Math.max(26, Math.min(P.width <= 6 ? 60 : 50, Math.floor((avail - clueW) / P.width)));
+  const css = document.documentElement.style;
+  css.setProperty("--cell-px", cell + "px");
+  css.setProperty("--clue-fs", fs + "px");
+  css.setProperty("--tok-w", tokW + "px");
+  $("board").style.gridTemplateColumns = `${clueW}px repeat(${P.width}, ${cell}px)`;
+  $("board").style.gridTemplateRows = `auto repeat(${P.height}, ${cell}px)`;
+}
+
+function clueEl(clue, axis, i) {
+  const el = document.createElement("div");
+  el.className = "clues " + axis;
+  if (clue) {
+    el.innerHTML = clue.map((t) => `<div class="tok"><span class="main">${tokHtml(t)}</span><span class="dec"></span></div>`).join("");
+  }
+  el.setAttribute("aria-label", `${axis === "row" ? "Row" : "Column"} ${i + 1}: ${clue ? clue.join(", ") : "no clue"}`);
+  return el;
+}
+
+function buildBoard() {
+  const b = $("board");
+  b.innerHTML = "";
+  b.appendChild(document.createElement("div"));
+  colEls = P.col_clues.map((cl, c) => b.appendChild(clueEl(cl, "col", c)));
+  rowEls = []; cellEls = [];
+  for (let r = 0; r < P.height; r++) {
+    rowEls.push(b.appendChild(clueEl(P.row_clues[r], "row", r)));
+    cellEls.push([]);
+    for (let c = 0; c < P.width; c++) {
+      const el = document.createElement("div");
+      el.dataset.r = r; el.dataset.c = c;
+      el.setAttribute("role", "gridcell");
+      cellEls[r].push(b.appendChild(el));
+    }
+  }
+  applySizing();
+}
+
+function buildTools() {
+  const host = $("tools");
+  host.innerHTML = "";
+  const add = (id, html, cls, label) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn " + cls; b.innerHTML = html; b.dataset.tool = id;
+    if (label) b.setAttribute("aria-label", label);
+    b.onclick = () => {
+      if (id === "note") noteMode = !noteMode; else tool = id;
+      disarmReveal(); render();
+    };
+    host.appendChild(b);
+  };
+  for (let d = 1; d <= P.region_size; d++) add(d, String(d), "digit", "Digit " + d);
+  add("shade", '<span class="swatch"></span>Shade', "");
+  add("mark", '<span class="swatch ring"></span>Digit cell', "");
+  add("note", "✎ Notes", "");
+  add("erase", "⌫ Erase", "");
+}
+
+function buildTracker() {
+  const host = $("tracker");
+  host.innerHTML = "";
+  host.style.gridTemplateColumns = `26px repeat(${P.letters.length}, minmax(0, 1fr))`;
+  const cell = (cls, txt) => {
+    const d = document.createElement("div");
+    d.className = cls; d.innerHTML = txt;
+    return host.appendChild(d);
+  };
+  cell("trk-h side", "");
+  P.letters.forEach((L) => cell("trk-h", L));
+  for (const s of [0, 1]) {
+    cell("trk-h side", `<span>X<sub>${s + 1}</sub></span>`);
+    for (const L of P.letters) {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.set = s; b.dataset.letter = L;
+      b.onclick = () => {
+        if (solved || given(s, L)) return;
+        cipSel = cipSel && cipSel.s === s && cipSel.L === L ? null : { s, L };
+        render();
+      };
+      host.appendChild(b);
+    }
+  }
+  cell("trk-h side", "Δ");
+  P.letters.forEach((L) => { cell("delta", "").dataset.delta = L; });
+}
+
+function diffText() {
+  const M = P.letters.length;
+  const ds = P.allowed_diffs.filter((d) => Math.abs(d) < M && d !== 0);
+  const abs = [...new Set(ds.map(Math.abs))].sort((a, b) => a - b);
+  const sym = abs.every((a) => ds.includes(a) && ds.includes(-a));
+  const list = sym ? abs.map((a) => "±" + a) : ds.sort((a, b) => a - b).map((d) => (d > 0 ? "+" + d : "−" + -d));
+  return list.length > 1 ? list.slice(0, -1).join(", ") + " or " + list[list.length - 1] : list[0];
+}
+
+function rulesHtml() {
+  const R = P.region_size, M = P.letters.length;
+  return [
+    `Shade some cells so that the rest forms exactly <b>${P.num_regions} regions of ${R} connected cells</b>. Different regions never share an edge; touching diagonally is fine.`,
+    `Put a digit from <b>1 to ${R}</b> in every unshaded cell. No digit repeats in a row, a column or a region.`,
+    "Clues outside the grid are the <b>sums of the unshaded blocks</b> in that row or column, in order. Blocks are separated by at least one shaded cell. No clue means nothing is known.",
+    `The sums are written in letters: <b>A<sub>1</sub></b> is a one-digit sum, <b>A<sub>1</sub>B<sub>2</sub></b> a two-digit sum with tens digit A<sub>1</sub> and ones digit B<sub>2</sub>. No sum starts with 0.`,
+    `There are two ciphers. <b>In each cipher</b>, the ${M} letters stand for ${M} different digits from 0 to ${M - 1}.`,
+    `The ciphers are <b>entangled</b>: for every letter X, the difference X<sub>1</sub> − X<sub>2</sub> is ${diffText()}.`,
+    '<span class="wild"><b style="color:inherit">?</b></span> is any digit. <span class="free">X</span> without an index means X<sub>1</sub> or X<sub>2</sub>.',
+  ].map((x) => `<li>${x}</li>`).join("");
+}
+
+function loadPuzzle(doc) {
+  P = doc;
+  const s = load();
+  st = s ? s.st : emptyState();
+  hintsUsed = s ? s.hintsUsed || 0 : 0;
+  elapsedSec = s ? s.elapsedSec || 0 : 0;
+  solved = !!(s && s.solved); revealed = !!(s && s.revealed);
+  startTime = Date.now() - elapsedSec * 1000;
+  history = []; tool = 1; noteMode = false; cipSel = null; wrong.clear(); activeHint = null;
+  tint = Array.from({ length: P.height }, () => Array(P.width).fill(-1));
+  disarmReveal();
+  document.title = `${P.title} — Play Interactive`;
+  $("puzTitle").textContent = P.title;
+  $("puzSub").textContent = [`${P.height} × ${P.width}`, LEVEL_EN[P.level] || "", `${P.num_regions} regions of ${P.region_size}`, `digits 1–${P.region_size}`].filter(Boolean).join(" · ");
+  $("footerNote").textContent = `Pure logic, unique solution · ${P.signature || "#Jochen V."} · Puzzle type from the Logic Masters portal`;
+  $("diffRule").innerHTML = `0–${P.letters.length - 1}, all different · X<sub>1</sub> − X<sub>2</sub> = ${diffText()}`;
+  $("rulesList").innerHTML = rulesHtml();
+  $("hintPanel").classList.add("hidden");
+  $("copyFeedback").classList.add("hidden");
+  $("timer").textContent = fmtTime(elapsedSec);
+  if (!s) $("rulesPanel").classList.remove("hidden");
+  renderPicker(); buildBoard(); buildTools(); buildTracker(); showWin(false); render();
+}
+
+function renderPicker() {
+  const bar = $("pickerBar"), list = (CATALOG && CATALOG.puzzles) || [];
+  bar.classList.toggle("hidden", list.length < 2);
+  bar.innerHTML = "";
+  list.forEach((item) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn" + (item.id === P.id ? " active" : ""); b.textContent = item.title;
+    b.onclick = async () => {
+      try {
+        const res = await fetch(item.file, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const doc = await res.json();
+        const url = new URL(location.href);
+        url.searchParams.set("p", item.id);
+        window.history.replaceState({}, "", url);
+        save(); loadPuzzle(doc);
+      } catch (e) { info("Could not load this puzzle", ["Please check your connection and try again."]); }
+    };
+    bar.appendChild(b);
+  });
+}
+
+/* ---------- Regions and conflicts ---------- */
+function components() {
+  const seen = new Set(), out = [];
+  for (let r = 0; r < P.height; r++) for (let c = 0; c < P.width; c++) {
+    if (!st.grid[r][c] || seen.has(key(r, c))) continue;
+    const comp = [], q = [[r, c]];
+    seen.add(key(r, c));
+    while (q.length) {
+      const [y, x] = q.pop();
+      comp.push([y, x]);
+      for (const [a, b] of [[y - 1, x], [y + 1, x], [y, x - 1], [y, x + 1]]) {
+        if (a < 0 || b < 0 || a >= P.height || b >= P.width || !st.grid[a][b] || seen.has(key(a, b))) continue;
+        seen.add(key(a, b)); q.push([a, b]);
+      }
+    }
+    out.push(comp);
+  }
+  return out;
+}
+// Keep a region's colour stable while it grows
+function retint(comps) {
+  const next = tint.map((row) => row.map(() => -1)), used = new Set();
+  comps.filter((x) => x.length > 1).sort((a, b) => b.length - a.length).forEach((comp) => {
+    const old = comp.map(([r, c]) => tint[r][c]).find((t) => t >= 0 && !used.has(t));
+    let t = old;
+    if (t === undefined) { t = 0; while (used.has(t)) t++; }
+    used.add(t);
+    comp.forEach(([r, c]) => { next[r][c] = t; });
+  });
+  tint = next;
+}
+function conflicts(comps) {
+  const bad = new Set();
+  const unit = (cells) => {
+    const by = {};
+    cells.forEach(([r, c]) => { const v = st.grid[r][c]; if (v > 0) (by[v] = by[v] || []).push(key(r, c)); });
+    Object.values(by).forEach((l) => { if (l.length > 1) l.forEach((k) => bad.add(k)); });
+  };
+  for (let r = 0; r < P.height; r++) unit(st.grid[r].map((_, c) => [r, c]));
+  for (let c = 0; c < P.width; c++) unit(st.grid.map((_, r) => [r, c]));
+  comps.forEach((comp) => { unit(comp); if (comp.length > P.region_size) comp.forEach(([r, c]) => bad.add(key(r, c))); });
+  return bad;
+}
+
+/* ---------- Rendering ---------- */
+function render() {
+  const comps = components();
+  retint(comps);
+  const bad = conflicts(comps);
+  const fl = activeHint && activeHint.focus_line;
+  const targets = new Set(((activeHint && activeHint.actions) || []).map((a) => a.letter ? `c${a.set}${a.letter}` : key(a.r, a.c)));
+
+  const paintClue = (el, clue, vals, axis, i) => {
+    const s = lineState(vals, clue);
+    el.classList.toggle("line-ok", s === "ok");
+    el.classList.toggle("line-bad", s === "bad");
+    el.classList.toggle("focus-line", !!fl && fl.axis === axis && fl.index === i);
+    if (clue) el.querySelectorAll(".dec").forEach((d, k) => { d.textContent = tokDecoded(clue[k]); });
+  };
+  P.row_clues.forEach((cl, r) => paintClue(rowEls[r], cl, st.grid[r], "row", r));
+  P.col_clues.forEach((cl, c) => paintClue(colEls[c], cl, st.grid.map((row) => row[c]), "col", c));
+
+  for (let r = 0; r < P.height; r++) for (let c = 0; c < P.width; c++) {
+    const el = cellEls[r][c], v = st.grid[r][c], t = tint[r][c], k = key(r, c);
+    const cls = ["cell"];
+    if (r === 0) cls.push("edge-t"); if (r === P.height - 1) cls.push("edge-b");
+    if (c === 0) cls.push("edge-l"); if (c === P.width - 1) cls.push("edge-r");
+    if (v === 0) cls.push("shaded");
+    if (v === MARK && !st.notes[r][c].length) cls.push("mark");
+    if (bad.has(k)) cls.push("conflict");
+    if (fl && v === null && ((fl.axis === "row" && fl.index === r) || (fl.axis === "col" && fl.index === c))) cls.push("focus-line");
+    if (targets.has(k)) cls.push("hint-target");
+    if (wrong.has(k)) cls.push("wrong");
+    el.className = cls.join(" ");
+    el.style.background = t >= 0 ? TINTS[t % TINTS.length] : "";
+    const line = (y, x, outer) => outer ? "" : t >= 0 && tint[y][x] !== t ? `2.5px solid ${LINES[t % LINES.length]}` : "";
+    el.style.borderTop = line(r - 1, c, r === 0);
+    el.style.borderBottom = line(r + 1, c, r === P.height - 1);
+    el.style.borderLeft = line(r, c - 1, c === 0);
+    el.style.borderRight = line(r, c + 1, c === P.width - 1);
+    if (v > 0) el.textContent = v;
+    else if (v !== 0 && st.notes[r][c].length) {
+      let h = '<div class="notes">';
+      for (let d = 1; d <= P.region_size; d++) h += `<span>${st.notes[r][c].includes(d) ? d : ""}</span>`;
+      el.innerHTML = h + "</div>";
+    } else el.textContent = "";
+    const what = v === null ? "empty" : v === 0 ? "shaded" : v === MARK ? "digit cell" : v;
+    el.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}: ${what}`);
+  }
+
+  document.querySelectorAll("#tools .btn").forEach((b) => {
+    const id = b.dataset.tool;
+    const on = id === "note" ? noteMode : id === String(tool);
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
+    b.disabled = solved;
+  });
+  renderCipher(targets);
+  $("btnUndo").disabled = !history.length;
+  $("btnCheck").disabled = solved;
+  $("btnHint").disabled = solved;
+}
+
+function renderCipher(targets) {
+  const M = P.letters.length;
+  document.querySelectorAll("#tracker button").forEach((b) => {
+    const s = Number(b.dataset.set), L = b.dataset.letter, v = st.cip[s][L];
+    const dup = v !== null && P.letters.some((X) => X !== L && st.cip[s][X] === v);
+    const cls = ["cip"];
+    if (given(s, L)) cls.push("given");
+    if (cipSel && cipSel.s === s && cipSel.L === L) cls.push("sel");
+    if (dup) cls.push("bad");
+    if (targets.has(`c${s}${L}`)) cls.push("hint-target");
+    if (wrong.has(`c${s}${L}`)) cls.push("wrong");
+    b.className = cls.join(" ");
+    if (v !== null) b.textContent = v;
+    else b.innerHTML = st.cipNotes[s][L].length ? `<span class="cn">${st.cipNotes[s][L].join(" ")}</span>` : "";
+    b.setAttribute("aria-label", `${L}${s + 1}: ${v ?? "unknown"}`);
+  });
+  document.querySelectorAll("#tracker [data-delta]").forEach((el) => {
+    const a = st.cip[0][el.dataset.delta], b = st.cip[1][el.dataset.delta];
+    const both = a !== null && b !== null, d = a - b;
+    el.textContent = both ? (d > 0 ? "+" + d : d < 0 ? "−" + -d : "0") : "";
+    el.className = "delta" + (both ? (P.allowed_diffs.includes(d) ? " ok" : " bad") : "");
+  });
+  const pad = $("cipPad");
+  pad.innerHTML = "";
+  pad.classList.toggle("hidden", !cipSel);
+  if (!cipSel) return;
+  const { s, L } = cipSel;
+  const add = (html, cls, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn " + cls; b.innerHTML = html; b.onclick = fn;
+    pad.appendChild(b);
+  };
+  for (let d = 0; d < M; d++) {
+    const used = P.letters.some((X) => X !== L && st.cip[s][X] === d);
+    const on = noteMode ? st.cipNotes[s][L].includes(d) : st.cip[s][L] === d;
+    add(d, (used ? "used " : "") + (on ? "active" : ""), () => setCipher(d));
+  }
+  add("Clear", "wide", () => setCipher(null));
+}
+
+/* ---------- Editing ---------- */
+function pushUndo() {
+  history.push(clone(st));
+  if (history.length > 200) history.shift();
+}
+function afterEdit() { checkSolved(); save(); render(); }
+
+function setCipher(d) {
+  const { s, L } = cipSel;
+  pushUndo();
+  wrong.delete(`c${s}${L}`);
+  if (d === null) { st.cip[s][L] = null; st.cipNotes[s][L] = []; }
+  else if (noteMode) { st.cip[s][L] = null; toggle(st.cipNotes[s][L], d); }
+  else st.cip[s][L] = st.cip[s][L] === d ? null : d;
+  afterEdit();
+}
+function toggle(arr, d) {
+  const i = arr.indexOf(d);
+  if (i >= 0) arr.splice(i, 1); else { arr.push(d); arr.sort((a, b) => a - b); }
+}
+function setCell(r, c, v) {
+  st.grid[r][c] = v;
+  if (v === 0 || v === null) st.notes[r][c] = [];
+  wrong.delete(key(r, c));
+}
+
+const boardEl = $("board");
+const cellAt = (t) => { const el = t && t.closest && t.closest(".cell"); return el ? [Number(el.dataset.r), Number(el.dataset.c)] : null; };
+boardEl.addEventListener("pointerdown", (e) => {
+  const rc = cellAt(e.target);
+  if (!rc || solved || e.button === 2) return;
+  e.preventDefault(); disarmReveal();
+  const [r, c] = rc, cur = st.grid[r][c];
+  pushUndo();
+  if (typeof tool === "number") {
+    if (noteMode) {
+      if (cur === 0 || cur > 0) st.grid[r][c] = null;
+      toggle(st.notes[r][c], tool);
+      wrong.delete(key(r, c));
+    } else setCell(r, c, cur === tool ? null : tool);
+  } else {
+    const val = tool === "shade" ? 0 : tool === "mark" ? MARK : null;
+    const paint = tool !== "erase" && cur === val ? null : val;
+    setCell(r, c, paint);
+    drag = { id: e.pointerId, paint, erase: tool === "erase" || paint === null };
+  }
+  afterEdit();
+});
+boardEl.addEventListener("pointermove", (e) => {
+  if (!drag || solved || e.pointerId !== drag.id) return;
+  const rc = cellAt(document.elementFromPoint(e.clientX, e.clientY));
+  if (!rc) return;
+  const [r, c] = rc, cur = st.grid[r][c];
+  // Dragging never overwrites digits; only the eraser tool removes them
+  if (cur === drag.paint || (cur > 0 && tool !== "erase")) return;
+  setCell(r, c, drag.paint);
+  afterEdit();
+});
+const stopDrag = () => { drag = null; };
+window.addEventListener("pointerup", stopDrag);
+window.addEventListener("pointercancel", stopDrag);
+boardEl.addEventListener("contextmenu", (e) => {
+  const rc = cellAt(e.target);
+  if (!rc) return;
+  e.preventDefault();
+  if (solved || e.pointerType === "touch") return;
+  pushUndo();
+  setCell(rc[0], rc[1], st.grid[rc[0]][rc[1]] === 0 ? null : 0);
+  afterEdit();
+});
+
+window.addEventListener("keydown", (e) => {
+  if (!P) return;
+  const k = e.key.toLowerCase();
+  if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); $("btnUndo").click(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || solved) return;
+  if (/^[0-9]$/.test(k)) {
+    const d = Number(k);
+    if (cipSel) { if (d < P.letters.length) setCipher(d); return; }
+    if (d < 1 || d > P.region_size) return;
+    tool = d;
+  } else if (k === "x") tool = "shade";
+  else if (k === "o") tool = "mark";
+  else if (k === "n") noteMode = !noteMode;
+  else if (k === "escape") cipSel = null;
+  else if (k === "backspace" || k === "delete") {
+    e.preventDefault();
+    if (cipSel) { setCipher(null); return; }
+    tool = "erase";
+  } else return;
+  render();
+});
+
+/* ---------- Check, hint, solution ---------- */
+// Shaded cells may stay blank: all digits right and nothing extra counts as solved
+function checkSolved() {
+  for (let r = 0; r < P.height; r++) for (let c = 0; c < P.width; c++) {
+    const v = st.grid[r][c], s = P.solution.grid[r][c];
+    if (s > 0 ? v !== s : v !== null && v !== 0) return;
+  }
+  st.grid = clone(P.solution.grid);
+  st.cip = clone(P.solution.cipher);
+  solved = true; activeHint = null; cipSel = null; wrong.clear();
+  $("hintPanel").classList.add("hidden");
+  showWin(true);
+}
+function showWin(scroll) {
+  const on = solved && !revealed;
+  $("winBanner").classList.toggle("hidden", !on);
+  if (!on) return;
+  $("winStats").textContent = `Time: ${fmtTime(elapsedSec)} · Hints used: ${hintsUsed}`;
+  if (scroll) $("winBanner").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function findWrong() {
+  const out = [];
+  for (let r = 0; r < P.height; r++) for (let c = 0; c < P.width; c++) {
+    const v = st.grid[r][c], s = P.solution.grid[r][c];
+    if (v !== null && (v === MARK ? s === 0 : v !== s)) out.push(key(r, c));
+  }
+  for (const s of [0, 1]) for (const L of P.letters)
+    if (st.cip[s][L] !== null && st.cip[s][L] !== P.solution.cipher[s][L]) out.push(`c${s}${L}`);
+  return out;
+}
+function info(title, bullets, apply) {
+  $("hintTitle").textContent = title;
+  $("hintBullets").innerHTML = "";
+  bullets.forEach((b) => { const li = document.createElement("li"); li.textContent = b; $("hintBullets").appendChild(li); });
+  $("hintActionRow").classList.toggle("hidden", !apply);
+  $("hintPanel").classList.remove("hidden");
+  $("hintPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+const plural = (n) => `${n} ${n === 1 ? "entry does" : "entries do"} not match the solution`;
+
+$("btnCheck").onclick = () => {
+  disarmReveal(); activeHint = null;
+  wrong = new Set(findWrong());
+  render();
+  if (wrong.size) info(plural(wrong.size), ["They are outlined in red. Pencil notes are not checked."]);
+  else info("Everything is right so far", ["All your entries match the solution. Pencil notes are not checked."]);
+};
+
+const actionDone = (a) => a.letter ? st.cip[a.set][a.letter] === a.value
+  : a.value === MARK ? st.grid[a.r][a.c] === MARK || st.grid[a.r][a.c] > 0
+  : st.grid[a.r][a.c] === a.value;
+
+$("btnHint").onclick = () => {
+  disarmReveal();
+  wrong = new Set(findWrong());
+  if (wrong.size) {
+    activeHint = null; render();
+    info("Fix mistakes first", [`${plural(wrong.size)} (outlined in red).`]);
+    return;
+  }
+  let next = (P.hints || []).find((h) => !h.actions.every(actionDone));
+  if (!next) {
+    for (let r = 0; r < P.height && !next; r++) for (let c = 0; c < P.width && !next; c++) {
+      const a = { r, c, value: P.solution.grid[r][c] };
+      if (!actionDone(a)) next = { headline: `Look at R${r + 1}C${c + 1}`, bullets: ["This cell is settled next."], actions: [a] };
+    }
+  }
+  if (!next) return;
+  if (activeHint !== next) hintsUsed++;
+  activeHint = next; cipSel = null;
+  save(); render();
+  info(next.headline, next.bullets, true);
+};
+$("btnApplyHint").onclick = () => {
+  if (!activeHint || solved) return;
+  pushUndo();
+  activeHint.actions.forEach((a) => {
+    if (actionDone(a)) return;
+    if (a.letter) st.cip[a.set][a.letter] = a.value; else setCell(a.r, a.c, a.value);
+  });
+  closeHint(); afterEdit();
+};
+function closeHint() { activeHint = null; $("hintPanel").classList.add("hidden"); }
+$("btnCloseHint").onclick = () => { closeHint(); render(); };
+
+function disarmReveal() {
+  clearTimeout(revealTimer);
+  $("btnReveal").classList.remove("confirm-armed");
+  $("btnReveal").textContent = "Solution";
+}
+$("btnReveal").onclick = () => {
+  const b = $("btnReveal");
+  if (solved) return;
+  if (!b.classList.contains("confirm-armed")) {
+    b.classList.add("confirm-armed"); b.textContent = "Sure? Tap again";
+    revealTimer = setTimeout(disarmReveal, 4500);
+    return;
+  }
+  disarmReveal(); pushUndo();
+  revealed = solved = true;
+  st.grid = clone(P.solution.grid); st.cip = clone(P.solution.cipher);
+  closeHint(); cipSel = null; wrong.clear(); showWin(false); save(); render();
+};
+$("btnUndo").onclick = () => {
+  if (!history.length) return;
+  disarmReveal();
+  st = history.pop();
+  if (solved) { solved = revealed = false; startTime = Date.now() - elapsedSec * 1000; }
+  wrong.clear(); showWin(false); save(); render();
+};
+let resetTimer = null;
+$("btnReset").onclick = () => {
+  const b = $("btnReset");
+  if (!b.classList.contains("confirm-armed")) {
+    b.classList.add("confirm-armed"); b.textContent = "Clear all?";
+    resetTimer = setTimeout(() => { b.classList.remove("confirm-armed"); b.textContent = "Reset"; }, 4500);
+    return;
+  }
+  clearTimeout(resetTimer); b.classList.remove("confirm-armed"); b.textContent = "Reset";
+  st = emptyState(); history = []; wrong.clear(); cipSel = null;
+  solved = revealed = false; hintsUsed = 0; elapsedSec = 0; startTime = Date.now();
+  $("copyFeedback").classList.add("hidden"); closeHint(); showWin(false); save(); render();
+};
+
+function shareUrl() {
+  if (!CATALOG || !location.href.startsWith("http")) return "";
+  const url = new URL(location.href);
+  url.search = "?p=" + encodeURIComponent(P.id); url.hash = "";
+  return url.href;
+}
+$("btnShareX").onclick = async () => {
+  const txt = [
+    `${P.title} 🧩`,
+    `✅ Solved in ${fmtTime(elapsedSec)} · 💡 ${hintsUsed} ${hintsUsed === 1 ? "hint" : "hints"}`,
+    `🔗🔢 ${P.height}×${P.width}${LEVEL_EN[P.level] ? " · " + LEVEL_EN[P.level] : ""}`,
+    shareUrl(),
+  ].filter(Boolean).join("\n");
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove();
+  }
+  $("copyFeedback").textContent = (ok ? "Copied! Paste it as a reply on X:\n" : "Select & copy:\n") + txt;
+  $("copyFeedback").classList.remove("hidden");
+};
+
+$("btnRules").onclick = () => $("rulesPanel").classList.toggle("hidden");
+$("btnCloseRules").onclick = () => $("rulesPanel").classList.add("hidden");
+function setTheme(dark) {
+  document.documentElement.classList.toggle("dark", dark);
+  $("btnTheme").textContent = dark ? "☀" : "☾";
+}
+$("btnTheme").onclick = () => {
+  const dark = !document.documentElement.classList.contains("dark");
+  setTheme(dark);
+  try { localStorage.setItem("rwk_play_theme", dark ? "dark" : "light"); } catch (_) {}
+};
+window.addEventListener("resize", () => {
+  if (P && window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; applySizing(); }
+});
+setInterval(() => {
+  if (!P || solved) return;
+  elapsedSec = Math.floor((Date.now() - startTime) / 1000);
+  $("timer").textContent = fmtTime(elapsedSec);
+}, 500);
+window.addEventListener("pagehide", () => { if (P) save(); });
+
+(async function init() {
+  let theme = null;
+  try { theme = localStorage.getItem("rwk_play_theme"); } catch (_) {}
+  setTheme(theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+  const embedded = JSON.parse($("embeddedPuzzle").textContent);
+  if (embedded) { loadPuzzle(embedded); return; }
+  try {
+    CATALOG = await (await fetch("puzzles/index.json", { cache: "no-store" })).json();
+    const want = new URLSearchParams(location.search).get("p") || CATALOG.default;
+    const entry = CATALOG.puzzles.find((x) => x.id === want) || CATALOG.puzzles[0];
+    loadPuzzle(await (await fetch(entry.file, { cache: "no-store" })).json());
+  } catch (_) {
+    $("puzSub").textContent = "The puzzle could not be loaded. Please reload the page.";
+  }
+})();
+</script>
+</body>
+</html>
