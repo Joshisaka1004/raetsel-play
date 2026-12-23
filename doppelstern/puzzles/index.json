@@ -1,0 +1,10 @@
+{
+  "default": "doppelstern_001",
+  "puzzles": [
+    {
+      "id": "doppelstern_001",
+      "title": "Doppelstern #001",
+      "file": "puzzles/doppelstern_001.json"
+    }
+  ]
+}
